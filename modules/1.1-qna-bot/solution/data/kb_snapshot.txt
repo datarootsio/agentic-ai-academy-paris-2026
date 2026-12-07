@@ -1,0 +1,33 @@
+About Dataroots
+Dataroots is a Belgian-based company specialising in artificial intelligence (AI), data engineering, and next-generation data platforms. Founded in 2016, it has grown into a key player in the European AI and data consultancy landscape, with headquarters in Leuven and additional offices in Ghent.
+Key Facts and History
+Foundation and Mission: Dataroots was founded by Bart Smeets & Jonas Tundo out of a belief that AI and data-driven solutions could provide companies with a competitive edge in processes, customer interactions, and regulatory compliance. Its mission is to deliver long-lasting, impactful solutions for its clients.
+Growth: Since its inception in 2016, Dataroots has expanded rapidly. By 2026, the company employs over 170 people
+Acquisition: In December 2022, Dataroots was acquired by Talan Group, an international consulting company specialising in innovation and transformation through technology. This acquisition marked a new growth phase for Dataroots.
+Services and Expertise
+Dataroots focuses on:
+Designing and implementing AI-driven solutions.
+Developing robust data infrastructures.
+Leveraging DataOps and MLOps methodologies to ensure production-ready solutions.
+Supporting clients in crafting data-driven strategies to achieve their goals.
+
+Diversity @ Dataroots
+Inclusivity Across the Spectrum 
+The vibrant rainbow in the Dataroots logo symbolises our unwavering commitment to inclusivity in all its forms. We see diversity as a cornerstone of our strength, enriching our team with a multitude of perspectives and preparing us to meet future challenges with agility.
+Championing Equal Opportunities 
+We are dedicated to levelling the playing field, ensuring that all employees, regardless of gender or minority status, have access to the same opportunities for advancement. Our initiatives support professional growth and underscore our belief in fair and equal compensation for all.
+Advocating for Work-Life Harmony 
+Recognising the diverse aspirations and life choices of our team, we advocate for a work environment that respects personal commitments and life outside of work, whether that includes parenting or other pursuits.
+Cultivating a Culture of Fairness 
+Fairness is the bedrock of our ethos at Dataroots. We are committed to a workplace where respect is a given and discrimination is actively countered, ensuring that everyone, from every walk of life, is afforded dignity and equity.
+
+Rootsacademy
+One of Dataroots' unique features is the Rootsacademy, a multiple week onboarding- and training program for new junior employees. 
+As a recent graduate, making the step to a job in consulting, or any professional context really, can be overwhelming. Translating academic knowledge to real-life impact is something that takes practice. That’s why Dataroots has been organising the Rootsacademy for years now. In this multiple week training, our fresh junior hires get the opportunity to build hands-on experience in a wide range of different tools. They also get seminars on different data-related topics by our experienced consultants and get to know Dataroots, our client base, and way of working along the way. 
+After this training period, they’re all ready to take on their first Dataroots project .
+The program includes:
+Introduction to various fields and team-building activities
+Specialised training in Data & Cloud, AI, or Data Strategy
+Hands-on practical sessions
+Real-world group projects
+Through the academy, a lot of talented junior individuals have entered Dataroots. Some of them have since become technical experts in their field or have climbed to roles like Competence Lead or Team Lead within Dataroots.

@@ -1,0 +1,24 @@
+# Virtual environments
+.venv/
+.venv-*/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets / local-only config
+.env
+.python-version
+
+# VCS metadata
+.git/
+.gitignore
+
+# Tests aren't needed in the runtime image
+tests/
+
+# OS junk
+.DS_Store

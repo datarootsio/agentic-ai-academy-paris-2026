@@ -1,0 +1,54 @@
+[project]
+name = "qna-bot"
+version = "0.1.0"
+description = "Module 1.1 QnA bot: FastAPI over the Dataroots Notion pages, answered by Azure AI Foundry."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic",
+    "pydantic-settings",
+    "pydantic-ai-slim[openai]>=1.106.0",
+    "selenium>=4.30.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qna_bot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # Third-party: starlette's TestClient deprecates httpx in favour of httpx2.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's `Query(...)`/`Depends(...)` defaults are the documented idiom, not the
+# B008 "mutable default via function call" smell.
+extend-immutable-calls = ["fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests are self-documenting by name; docstring-presence rules add noise there.
+"tests/**" = ["D"]

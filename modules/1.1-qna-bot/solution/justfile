@@ -1,0 +1,170 @@
+# QnA bot (module 1.1): Azure Container Apps task runner.
+#
+# Two workflows:
+#   just rg=<your-rg> setup     # one-time: create ACR + Container Apps env + app + RBAC
+#   just rg=<your-rg> deploy    # repeatable: build the image and push it to the app
+#
+# The resource group is NEVER created — it is a required input (`rg=...`).
+# Everything else is created inside it. Runtime config is read from `.env` (see
+# `.env.example`): the Azure OpenAI key is pushed as a Container Apps secret,
+# the rest as plain env vars. The managed identity is kept only for
+# ACR image pull (AcrPull).
+
+set dotenv-load := true
+
+# --- inputs (override on the CLI, e.g. `just rg=my-rg acr=myreg deploy`) ------
+
+rg              := "rg-agentic-ai-academy"         # REQUIRED — pre-existing, never created
+location        := "westeurope"                    # only used to create the environment
+acr             := "acrgenticaiacademy"            # ACR name: globally unique, alphanumeric
+env_name        := "cae-agentic-ai-academy"        # Container Apps environment
+app             := "qna-bot"
+image           := "qna-bot"
+tag             := `git rev-parse --short HEAD`
+registry_server := acr + ".azurecr.io"
+placeholder     := "mcr.microsoft.com/k8se/quickstart:latest"
+
+# list available recipes
+default:
+    @just --list
+
+# fail early if the (never-created) resource group wasn't supplied
+_require-rg:
+    #!/usr/bin/env bash
+    if [ -z "{{ rg }}" ]; then
+        echo "error: 'rg' is required — the resource group is never created." >&2
+        echo "       usage: just rg=<existing-resource-group> setup|deploy" >&2
+        exit 1
+    fi
+
+# --- setup: one-time provisioning inside the resource group -------------------
+
+# create the Azure Container Registry (idempotent)
+registry: _require-rg
+    az acr create -g "{{ rg }}" -n "{{ acr }}" --sku Basic --only-show-errors -o none
+
+# create the Container Apps environment (idempotent)
+env: _require-rg
+    az containerapp env create -g "{{ rg }}" -n "{{ env_name }}" \
+        -l "{{ location }}" --only-show-errors -o none
+
+# create the app on the placeholder image (system identity for ACR-pull, ingress :8000, secrets + env vars), or refresh its config
+app: _require-rg registry env
+    #!/usr/bin/env bash
+    set -euo pipefail
+    : "${AZURE_OPENAI_ENDPOINT:?missing in .env}"
+    : "${AZURE_OPENAI_DEPLOYMENT:?missing in .env}"
+    : "${AZURE_OPENAI_API_KEY:?missing in .env}"
+    # blank = not sent (for a deployment that rejects temperature)
+    temperature="${AZURE_OPENAI_TEMPERATURE-0}"
+    # secret value (set once; not rotated) and the env vars that reference it
+    secrets=(
+        "openai-key=$AZURE_OPENAI_API_KEY"
+    )
+    envvars=(
+        "AZURE_OPENAI_ENDPOINT=$AZURE_OPENAI_ENDPOINT"
+        "AZURE_OPENAI_DEPLOYMENT=$AZURE_OPENAI_DEPLOYMENT"
+        "AZURE_OPENAI_TEMPERATURE=$temperature"
+        "AZURE_OPENAI_API_KEY=secretref:openai-key"
+    )
+    if az containerapp show -g "{{ rg }}" -n "{{ app }}" -o none 2>/dev/null; then
+        echo "app '{{ app }}' exists — refreshing secrets + env vars (image left untouched)"
+        az containerapp secret set -g "{{ rg }}" -n "{{ app }}" \
+            --secrets "${secrets[@]}" --only-show-errors -o none
+        az containerapp update -g "{{ rg }}" -n "{{ app }}" \
+            --set-env-vars "${envvars[@]}" \
+            --cpu 1.0 --memory 2.0Gi --only-show-errors -o none
+    else
+        echo "creating app '{{ app }}' on the placeholder image"
+        az containerapp create -g "{{ rg }}" -n "{{ app }}" \
+            --environment "{{ env_name }}" \
+            --image "{{ placeholder }}" \
+            --registry-server "{{ registry_server }}" \
+            --registry-identity system \
+            --target-port 8000 --ingress external \
+            --min-replicas 1 --max-replicas 3 \
+            --cpu 1.0 --memory 2.0Gi \
+            --secrets "${secrets[@]}" \
+            --env-vars "${envvars[@]}" \
+            --only-show-errors -o none
+    fi
+
+# grant the app's managed identity AcrPull so it can pull the image from ACR
+roles: _require-rg
+    #!/usr/bin/env bash
+    set -euo pipefail
+    pid=$(az containerapp show -g "{{ rg }}" -n "{{ app }}" \
+        --query identity.principalId -o tsv 2>/dev/null || true)
+    if [ -z "$pid" ]; then
+        echo "error: app '{{ app }}' has no system identity — run 'just rg={{ rg }} setup' first." >&2
+        exit 1
+    fi
+    acr_id=$(az acr show -g "{{ rg }}" -n "{{ acr }}" --query id -o tsv)
+    az role assignment create --assignee-object-id "$pid" \
+        --assignee-principal-type ServicePrincipal \
+        --role "AcrPull" --scope "$acr_id" --only-show-errors -o none
+    echo "AcrPull assigned (RBAC can take a few minutes to propagate)."
+
+# one-time provisioning: registry -> env -> app -> roles
+setup: registry env app roles
+    @echo "setup complete. Push the image with:  just rg={{ rg }} deploy"
+
+# --- deploy: build the image and push it to the app --------------------------
+
+# build the image in ACR (cloud build — no local Docker needed)
+build: _require-rg
+    az acr build --registry "{{ acr }}" -g "{{ rg }}" \
+        --image "{{ image }}:{{ tag }}" --file Dockerfile .
+
+# build (above) and roll the new image onto the running app
+deploy: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! az containerapp show -g "{{ rg }}" -n "{{ app }}" -o none 2>/dev/null; then
+        echo "error: app '{{ app }}' not found — run 'just rg={{ rg }} setup' first." >&2
+        exit 1
+    fi
+    az containerapp update -g "{{ rg }}" -n "{{ app }}" \
+        --image "{{ registry_server }}/{{ image }}:{{ tag }}" --only-show-errors -o none
+    fqdn=$(az containerapp show -g "{{ rg }}" -n "{{ app }}" \
+        --query properties.configuration.ingress.fqdn -o tsv)
+    echo "deployed {{ image }}:{{ tag }} -> https://$fqdn"
+    echo "  health: https://$fqdn/health"
+    echo "  docs:   https://$fqdn/docs"
+
+# --- ops ---------------------------------------------------------------------
+
+# print the app's public URL
+url: _require-rg
+    @az containerapp show -g "{{ rg }}" -n "{{ app }}" \
+        --query properties.configuration.ingress.fqdn -o tsv
+
+# smoke-test the live app (/health, then a KB question)
+test: _require-rg
+    #!/usr/bin/env bash
+    set -euo pipefail
+    fqdn=$(az containerapp show -g "{{ rg }}" -n "{{ app }}" \
+        --query properties.configuration.ingress.fqdn -o tsv)
+    echo "GET /health"; curl -fsS "https://$fqdn/health"; echo
+    echo "GET /ask";    curl -fsS --get --data-urlencode \
+        "query=When was Dataroots founded?" "https://$fqdn/ask"; echo
+
+# tail the container logs
+logs: _require-rg
+    az containerapp logs show -g "{{ rg }}" -n "{{ app }}" --follow
+
+# delete the app, environment, and registry — the RESOURCE GROUP is never touched
+teardown: _require-rg
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Removes only what this justfile created; the resource group '{{ rg }}' is never deleted.
+    if az containerapp show -g "{{ rg }}" -n "{{ app }}" -o none 2>/dev/null; then
+        az containerapp delete -g "{{ rg }}" -n "{{ app }}" --yes --only-show-errors -o none
+    fi
+    if az containerapp env show -g "{{ rg }}" -n "{{ env_name }}" -o none 2>/dev/null; then
+        az containerapp env delete -g "{{ rg }}" -n "{{ env_name }}" --yes --only-show-errors -o none
+    fi
+    if az acr show -g "{{ rg }}" -n "{{ acr }}" -o none 2>/dev/null; then
+        az acr delete -g "{{ rg }}" -n "{{ acr }}" --yes --only-show-errors -o none
+    fi
+    echo "removed app/env/registry. Resource group '{{ rg }}' left intact."

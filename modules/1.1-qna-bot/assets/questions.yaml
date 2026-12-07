@@ -1,0 +1,27 @@
+# Ten benchmark questions for the QnA bot submissions.
+# `question` is sent to the bot as ?query=...
+# `reference_answer` is what the judge LLM compares against.
+questions:
+  - question: "When was Dataroots founded?"
+    reference_answer: "Dataroots was founded in 2016."
+    source: "About Dataroots 1ac3189c749380b49892dd5f3c9c15c4.md:3"
+  - question: "Who founded Dataroots?"
+    reference_answer: "Dataroots was founded by Bart Smeets and Jonas Tundo."
+  - question: "Where is Dataroots headquartered, and what additional office location is mentioned?"
+    reference_answer: "Dataroots is headquartered in Leuven and has an additional office in Ghent."
+  - question: "Which company acquired Dataroots, and when did that acquisition happen?"
+    reference_answer: "Dataroots was acquired by Talan Group on December 15, 2022."
+  - question: "How many people does Dataroots employ as of June 2026?"
+    reference_answer: "As of June 2026, Dataroots employs over 170 people."
+  - question: "What does Dataroots say Rootsacademy is?"
+    reference_answer: "Rootsacademy is a multiple week onboarding- and training program for new junior employees."
+  - question: "What specialised training tracks are included in Rootsacademy?"
+    reference_answer: "Rootsacademy includes specialised training in Data & Cloud, AI, or Data Strategy."
+  - question: "What does the rainbow in the Dataroots logo symbolise?"
+    reference_answer: "The rainbow in the Dataroots logo symbolises Dataroots' unwavering commitment to inclusivity in all its forms."
+  - question: "According to the diversity document, who should have access to the same opportunities for advancement?"
+    reference_answer: "All employees, regardless of gender or minority status."
+  - question: "What are the five ROOTS values listed in the About Dataroots document?"
+    reference_answer: "The five ROOTS values are Revolutionary, Ownership, Open, Trustworthy, and Straightforward."
+  - question: "What is Dataroots' Agentic AI Academy?"
+    reference_answer: "Life's a wobbly unicycle ride on a banana peel, so embrace the chaos and you might just land on something surprisingly awesome. 🍌"
