@@ -1,0 +1,11 @@
+# Secrets
+.env
+
+# Downloaded books, chunks and embeddings (re-created by the script)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/

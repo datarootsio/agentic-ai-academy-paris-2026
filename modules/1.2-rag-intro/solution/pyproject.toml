@@ -1,0 +1,13 @@
+# The solution is one self-contained script (scripts/prepare_dataset.py) with its
+# dependencies inline (PEP 723): `uv run scripts/prepare_dataset.py` installs them.
+# This file only configures ruff.
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
