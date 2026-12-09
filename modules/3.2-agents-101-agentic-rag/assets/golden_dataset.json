@@ -1,0 +1,1896 @@
+[
+  {
+    "query_id": "Q1",
+    "query": "Milkyway Chocolate Bar",
+    "difficulty": "easy",
+    "relevant_candies": [
+      {
+        "code": "5056357914496",
+        "name": "Milky Way Hot Chocolate",
+        "brand": "Milky Way",
+        "category": "Beverages",
+        "allergens": []
+      },
+      {
+        "code": "7502271917320",
+        "name": "Milky Way",
+        "brand": "Milky Way",
+        "category": "Snacks, Dulces, Golosinas, Barras de chocolate",
+        "allergens": []
+      },
+      {
+        "code": "0040000641506",
+        "name": "All Caramel",
+        "brand": "Milky Way",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0000159479269",
+        "name": "Magic Stars Chocolates",
+        "brand": "Milkyway",
+        "category": "null",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0000159487776",
+        "name": "Magic Stars Chocolates",
+        "brand": "Milkyway",
+        "category": "null",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0040000422068",
+        "name": "milkyway",
+        "brand": "Milkyway",
+        "category": "Snacks,Sweet snacks,Cocoa and its products,Confectioneries,Bars,Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:gluten",
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "5000159455343",
+        "name": "WAY\u00ae Crispy Rolls 5 x",
+        "brand": "Milkyway",
+        "category": "Snacks, Snacks sucr\u00e9s, Cacao et d\u00e9riv\u00e9s, Confiseries, Confiseries chocolat\u00e9es, Bonbons de chocolat",
+        "allergens": [
+          "en:gluten",
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "5000159473965",
+        "name": "Schokoriegel Minis",
+        "brand": "MILKY WAY",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Bars, Chocolate candies, Bars-covered-with-chocolate, en:candy-chocolate-bars",
+        "allergens": [
+          "en:eggs",
+          "en:gluten",
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "5000159474054",
+        "name": "Milky way minis",
+        "brand": "Mars",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies, en:bonbons",
+        "allergens": [
+          "en:gluten",
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "5000159474139",
+        "name": "Milky Way Mini 15X443G",
+        "brand": "Milky Way",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Bars, Chocolate candies, Bars covered with chocolate",
+        "allergens": [
+          "en:eggs",
+          "en:gluten",
+          "en:milk",
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q2",
+    "query": "Haribo Goldb\u00e4ren",
+    "difficulty": "easy",
+    "relevant_candies": [
+      {
+        "code": "8691216020771",
+        "name": "Haribo Goldb\u00e4ren",
+        "brand": "Haribo",
+        "category": "snacks, snacks-sucr\u00e9s, confiseries, bonbons, bonbons-g\u00e9lifi\u00e9s, ours-g\u00e9lifi\u00e9s, fr:bonbons-de-chocolat, en:cacao-et-d\u00e9riv\u00e9s, fr:confiseries, en:confiseries-chocolat\u00e9es, de:gummibonbons, de:imbiss, sv:konfekt, en:snacks-sucr\u00e9s, en:s\u00fc\u00dfstoffe, en:s\u00fc\u00dfwaren",
+        "allergens": [
+          "en:kiwi",
+          "en:orange"
+        ]
+      },
+      {
+        "code": "9002975301268",
+        "name": "Goldb\u00e4ren",
+        "brand": "Haribo",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies, en:gummy-bears",
+        "allergens": [
+          "en:kiwi",
+          "en:orange"
+        ]
+      },
+      {
+        "code": "9002975304238",
+        "name": "Goldb\u00e4ren",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Bonbons g\u00e9lifi\u00e9s, Ours g\u00e9lifi\u00e9s",
+        "allergens": [
+          "en:orange"
+        ]
+      },
+      {
+        "code": "4001686300145",
+        "name": "Goldb\u00e4ren + 20 g Gratis",
+        "brand": "Haribo",
+        "category": "Imbiss, S\u00fc\u00dfer Snack, S\u00fc\u00dfwaren, Bonbons, Gummibonbons, Gummib\u00e4rchen",
+        "allergens": [
+          "en:kiwi",
+          "en:orange"
+        ]
+      },
+      {
+        "code": "4001686300718",
+        "name": "Goldb\u00e4ren",
+        "brand": "Haribo",
+        "category": "Imbiss, S\u00fc\u00dfer Snack, S\u00fc\u00dfwaren, Bonbons, Gummibonbons, Gummib\u00e4rchen",
+        "allergens": [
+          "en:kiwi",
+          "en:orange"
+        ]
+      },
+      {
+        "code": "9002975301787",
+        "name": "Haribo Goldb\u00e4ren",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Bonbons g\u00e9lifi\u00e9s",
+        "allergens": [
+          "en:kiwi"
+        ]
+      },
+      {
+        "code": "9002975303576",
+        "name": "HARIBO goldb\u00e4ren",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Bonbons g\u00e9lifi\u00e9s, Ours g\u00e9lifi\u00e9s",
+        "allergens": []
+      },
+      {
+        "code": "4001686387153",
+        "name": "Haribo Goldb\u00e4ren",
+        "brand": "Haribo",
+        "category": "Imbiss, S\u00fc\u00dfer Snack, S\u00fc\u00dfwaren, Bonbons, Gummibonbons, Gummib\u00e4rchen",
+        "allergens": []
+      },
+      {
+        "code": "4001686387184",
+        "name": "Haribo Goldb\u00e4ren Himbeere",
+        "brand": "Haribo",
+        "category": "Imbiss, S\u00fc\u00dfer Snack, S\u00fc\u00dfwaren, Bonbons, Gummibonbons, Gummib\u00e4rchen",
+        "allergens": []
+      },
+      {
+        "code": "9002975302814",
+        "name": "Haribo Goldb\u00e4ren",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Bonbons g\u00e9lifi\u00e9s, Ours g\u00e9lifi\u00e9s",
+        "allergens": []
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q3",
+    "query": "Lindt Excellence 70% Cocoa",
+    "difficulty": "easy",
+    "relevant_candies": [
+      {
+        "code": "0743434013238",
+        "name": "70% Cacao Caramel Sea Salt Dark Chocolate Lindt Excellence",
+        "brand": "Lindt",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Chocolates, Dark chocolates, Dark chocolate bar",
+        "allergens": [
+          "en:milk"
+        ]
+      },
+      {
+        "code": "7610400094115",
+        "name": "Lindt excellence 70% cacao noir intense",
+        "brand": "Lindt",
+        "category": "Snacks, Snacks sucr\u00e9s, Cacao et d\u00e9riv\u00e9s, Chocolats, Chocolats noirs",
+        "allergens": []
+      },
+      {
+        "code": "00013703",
+        "name": "Excellence 70% Cocoa Dark Chocolate",
+        "brand": "Lindt",
+        "category": "Seafood, Frozen foods, Crustaceans, Frozen seafood, Shrimps, Cooked shrimps",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "3046920021562",
+        "name": "Excellence Noir Supr\u00eame Cors\u00e9 70% Cacao",
+        "brand": "Lindt",
+        "category": "Snacks,Snacks sucr\u00e9s,Cacao et d\u00e9riv\u00e9s,Chocolats,Chocolats noirs",
+        "allergens": []
+      },
+      {
+        "code": "4000539280788",
+        "name": "Excellence 70% cacao",
+        "brand": "Lindt",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Chocolates, en:dark-chocolates",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0037466083056",
+        "name": "70% Cacao Madagascar Dark Lindt Excellence",
+        "brand": "Lindt",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Chocolates, Dark chocolates",
+        "allergens": []
+      },
+      {
+        "code": "3046920022651",
+        "name": "Excellence 70% cacao noir intense",
+        "brand": "Lindt",
+        "category": "Produits ferment\u00e9s,Snacks,Snacks sucr\u00e9s,Cacao et d\u00e9riv\u00e9s,Chocolats,Chocolats noirs,Chocolats noirs en tablette,Chocolat noir en tablette extra d\u00e9gustation \u00e0 70% de cacao minimum",
+        "allergens": []
+      },
+      {
+        "code": "3046920028004",
+        "name": "Lindt Excellence 70% Cocoa",
+        "brand": "Lindt",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Chocolates, Chocolates negros, en:dark-chocolates",
+        "allergens": [
+          "en:milk",
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "3046920028226",
+        "name": "Lindt Excellence 70% cacao",
+        "brand": "Lindt",
+        "category": "Imbiss, S\u00fc\u00dfer Snack, Kakao und Kakaoprodukte, Schokoladen, Bitterschokoladen",
+        "allergens": []
+      },
+      {
+        "code": "3046920028585",
+        "name": "Excellence Dark 70% Cocoa",
+        "brand": "Lindt",
+        "category": "Snacks,Snacks sucr\u00e9s,Cacao et d\u00e9riv\u00e9s,Chocolats,Chocolats noirs,Chocolat noir en tablette extra d\u00e9gustation \u00e0 70% de cacao minimum",
+        "allergens": []
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q4",
+    "query": "Toblerone Milk Chocolate",
+    "difficulty": "easy",
+    "relevant_candies": [
+      {
+        "code": "7622200002641",
+        "name": "Toblerone chocolate bar milk",
+        "brand": "Toblerone",
+        "category": "Botanas,Snacks dulces,Cacao y sus productos,Dulces,Barritas,Dulces de chocolate,en:bars-covered-with-chocolate",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "7622210392541",
+        "name": "Toblerone Milk Tiny 50er",
+        "brand": "Toblerone",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "7622210418821",
+        "name": "Tiny Toblerone Milk, White & Dark",
+        "brand": "Toblerone, Mondelez International",
+        "category": "Snacks, Snacks sucr\u00e9s, Cacao et d\u00e9riv\u00e9s, Confiseries, Chocolats",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "7622300463571",
+        "name": "Toblerone chocolate bar milk",
+        "brand": "Mondelez",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0070221007843",
+        "name": "Toblerone chocolate bar milk chocolate festive1x12.6 oz",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0070221007416",
+        "name": "Toblerone, swiss milk tiny chocolate nougat, honey & almond",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0070221007447",
+        "name": "Toblerone chocolate bar-minis milk chocolate christmas1x9.700 oz",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0070221007454",
+        "name": "Toblerone, tiny swiss chocolates with honey & almond nougat, white, milk, dark",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0856420005145",
+        "name": "A delicious baked cheesecake on a chocolate biscuit base topped with toblerone's smooth milk chocolate",
+        "brand": "Toblerone",
+        "category": "Desserts, Frozen foods, Frozen desserts",
+        "allergens": [
+          "en:eggs",
+          "en:gluten",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0070221008956",
+        "name": "Toblerone Chocolate Bar Milk Chocolate 1X1.76 Oz",
+        "brand": "Toblerone",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q5",
+    "query": "Cadbury Dairy Milk Fruit & Nut",
+    "difficulty": "easy",
+    "relevant_candies": [
+      {
+        "code": "50312610",
+        "name": "Dairy Milk Chocolate Fruit & Nut",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Chocolates, en:bars",
+        "allergens": []
+      },
+      {
+        "code": "7622210497390",
+        "name": "Cadbury dairy milk chocolate bar fruit and nut",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:milk",
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "7622300743659",
+        "name": "Cadbury dairy milk Fruit and Nut",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:milk",
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "7622300844479",
+        "name": "Dairy Milk Fruit and Nut",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:milk",
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "7622210497420",
+        "name": "Cadbury dairy milk chocolate bar fruit and nut chopped",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:milk",
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "0061200213720",
+        "name": "Fruit & Nut Dark Chocolate",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolates, Dark chocolates, Dark chocolate bar with fruits",
+        "allergens": [
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "7622201149611",
+        "name": "Dairy Milk Fruit & Nut",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Bars, Chocolates, Dark chocolates, Chocolate bar with dried fruits, en:confectioneries",
+        "allergens": [
+          "en:milk",
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "9300617299332",
+        "name": "Old Gold More with Fruit n Nut",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolates, Dark chocolates",
+        "allergens": [
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "7622201783297",
+        "name": "Dairy milk fruit & nut",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolates, Dark chocolates, Chocolate bar with dried fruits, en:chocolate-candies",
+        "allergens": [
+          "en:milk",
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "7622201762704",
+        "name": "Fruitier & Nuttier Trail Mix",
+        "brand": "Cadbury",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Chocolates",
+        "allergens": []
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q6",
+    "query": "organic strawberry candy",
+    "difficulty": "medium",
+    "relevant_candies": [
+      {
+        "code": "0003003410570",
+        "name": "Organic fruit twists, strawberry",
+        "brand": "Nature's Basket",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0810165016231",
+        "name": "Organic Fruit Snacks Banana Blast, Strawberry Smash, Very Very Cherry, Perfectly Peach",
+        "brand": "YumEarth",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0041420043994",
+        "name": "Strawberry Blackberry Raspberry Berry Medley Organic Fruit Flavored Snacks, Strawberry Blackberry Raspberry",
+        "brand": "Black forest",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0013562320073",
+        "name": "Organic Bunny Fruit Snacks, Summer Strawberry",
+        "brand": "Annie's homegrown",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0013562113514",
+        "name": "Organic Summer Strawberry Snacks, Summer Strawberry",
+        "brand": "Annie's homegrown",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0041420102936",
+        "name": "Organic cherry, lemon, pineapple, orange, apple, strawberry gummy bears, cherry, lemon, pineapple, orange, apple, strawberry",
+        "brand": "Black Forest,  Ferrara Candy Company",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies, Gummi candies, Gummy bears",
+        "allergens": [
+          "en:gelatin"
+        ]
+      },
+      {
+        "code": "0041420560354",
+        "name": "Black forest organic, organic sour licorice bites, strawberry",
+        "brand": "Black Forest,  Black Forest Organic",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:gluten"
+        ]
+      },
+      {
+        "code": "0085239206119",
+        "name": "Simply balanced, organic fruit snacks, strawberry",
+        "brand": "Target Brands  Inc.",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0688267149764",
+        "name": "Nature's promise, organic fruit twists, strawberry",
+        "brand": "Nature's Promise",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0722252380012",
+        "name": "Strawberry organic twisted fruit snack, strawberry",
+        "brand": "Clif,  Clif Bar And Company",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q7",
+    "query": "sour gummy bears",
+    "difficulty": "medium",
+    "relevant_candies": [
+      {
+        "code": "0848582007563",
+        "name": "Oh sugar!, sour gummy bears",
+        "brand": "Oh Sugar",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies, Gummi candies, Gummy bears",
+        "allergens": [
+          "en:gelatin"
+        ]
+      },
+      {
+        "code": "0868654154018",
+        "name": "Royal snacks, sour gummy bears",
+        "brand": "Royal Snacks",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies, Gummi candies, Gummy bears",
+        "allergens": []
+      },
+      {
+        "code": "0627843575153",
+        "name": "Smart sweets sour gummy bears",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:gelatin"
+        ]
+      },
+      {
+        "code": "0898259002025",
+        "name": "Worlds largest gummy bears sour apple",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies, Gummi candies, Gummy bears",
+        "allergens": []
+      },
+      {
+        "code": "0634418515933",
+        "name": "Sour gummy bears",
+        "brand": "Albanese",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "9369998151394",
+        "name": "Sour Gummy Bears",
+        "brand": "FUNDAY",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0087076215385",
+        "name": "sour gummy bears",
+        "brand": "snak club",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0052548692469",
+        "name": "sour gummy bears",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0270633459913",
+        "name": "Sour Gummy Bear",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0810709015218",
+        "name": "Sour gummy bears",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q8",
+    "query": "dark chocolate sea salt",
+    "difficulty": "medium",
+    "relevant_candies": [
+      {
+        "code": "0810070170554",
+        "name": "Dark chocolate + sea salt",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0856238005061",
+        "name": "Sea salt dark chocolate 75% cacao",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0845777018052",
+        "name": "Dark Chocolate Bourbon Caramels with Vanilla Sea Salt",
+        "brand": "Acappella",
+        "category": "Snacks, Sweet snacks, Confectioneries, Caramels",
+        "allergens": []
+      },
+      {
+        "code": "0035900308543",
+        "name": "Dark chocolate Sea salt caramel",
+        "brand": "Sanders",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0373207004363",
+        "name": "Dark Chocolate Sea Salt",
+        "brand": "Simply Protein",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0092163087820",
+        "name": "Belgian chocolate dark almond sea salt",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0035900308574",
+        "name": "Peppermint dark chocolate sea salt caramels",
+        "brand": "Sanders",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "15187628",
+        "name": "Kind Dark Chocolate Nuts and Sea salt",
+        "brand": "Kind",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0021130181599",
+        "name": "Signature reserve dark chocolate sea salt truffles",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0085239330845",
+        "name": "Dark chocolate sea salt caramel corn clusters",
+        "brand": "Favorite Day",
+        "category": "",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q9",
+    "query": "whisky liqueur chocolates",
+    "difficulty": "medium",
+    "relevant_candies": [
+      {
+        "code": "5060250700766",
+        "name": "Dram Of Whisky Chocolate",
+        "brand": "Quirky Chocolate",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "5031396011757",
+        "name": "Dark Chocolate Liqueurs With Teachers Whisky Filling",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "8431876038477",
+        "name": "Turr\u00f3n chocolate whisky",
+        "brand": "Carrefour",
+        "category": "Botanas, Snacks dulces, Dulces, Alimentos festivos, Gastronom\u00eda navide\u00f1a, Dulces de Navidad, Turrones, Turrones de chocolate",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "8421691521209",
+        "name": "Pralin\u00e9 chocolate sabor whisky",
+        "brand": "Alipende",
+        "category": "Botanas, Snacks dulces, Dulces, Alimentos festivos, Gastronom\u00eda navide\u00f1a, Dulces de Navidad, Turrones",
+        "allergens": []
+      },
+      {
+        "code": "8433329093514",
+        "name": "Turr\u00f3n de chocolate al whisky",
+        "brand": "El Corte Ingl\u00e9s",
+        "category": "Botanas, Snacks dulces, Dulces, Alimentos festivos, Gastronom\u00eda navide\u00f1a, Dulces de Navidad, Turrones, Turrones de chocolate",
+        "allergens": []
+      },
+      {
+        "code": "0793618536404",
+        "name": "Manuka Smoke Whisky Dark Chocolate",
+        "brand": "Adelphi",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0000281621505",
+        "name": "Warner Hudson, Whisky Chocolates",
+        "brand": "Goode's Bakery & Co.  Inc.",
+        "category": "",
+        "allergens": [
+          "en:milk"
+        ]
+      },
+      {
+        "code": "0810008800249",
+        "name": "Fireball Whisky Non-Alcoholic Dark Chocolate",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0756774073732",
+        "name": "Dark Chocolate With Johnnie Walker Blended Scotch Whisky Filling",
+        "brand": "Turin",
+        "category": "",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0756774074241",
+        "name": "Turin, dark chocolate with johnnie walker blended scotch whisky filling",
+        "brand": "Turin",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q10",
+    "query": "sugar free chewing gum",
+    "difficulty": "medium",
+    "relevant_candies": [
+      {
+        "code": "0022000017871",
+        "name": "Wrigleys spearmint chewing gum sugar free stick rp",
+        "brand": "Wrigley, Wrigley's",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Chewing-gum, Chewing-gum sans sucres",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "6111199004824",
+        "name": "Chewing gum sugar free tropical",
+        "brand": "Flash",
+        "category": "Snacks,Sweet snacks,Confectioneries,Chewing gum,Sugar-free chewing gum",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "42101925",
+        "name": "Black Mint Sugar Free Chewing Gum Multipack Pieces",
+        "brand": "Airwaves",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Chewing-gum, Chewing-gum sans sucres",
+        "allergens": []
+      },
+      {
+        "code": "0073390013691",
+        "name": "Ice flurry mint sugar free chewing gum, ice flurry",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "5400141276527",
+        "name": "Chewing gum spearmint sugar free",
+        "brand": "Boni",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Chewing-gum, Chewing-gum sans sucres",
+        "allergens": []
+      },
+      {
+        "code": "3538280057140",
+        "name": "Chewing gum caramel chocolat, sans sucres",
+        "brand": "Hollywood",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Chewing-gum, Chewing-gum sans sucres",
+        "allergens": []
+      },
+      {
+        "code": "4056489322665",
+        "name": "Chewing gum sans sucres menthe douce",
+        "brand": "Lidl",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Chewing-gum, Chewing-gum sans sucres",
+        "allergens": []
+      },
+      {
+        "code": "4056489322672",
+        "name": "Chewing gum sans sucres menthe verte",
+        "brand": "JETgum, Lidl",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Chewing-gum, Chewing-gum sans sucres",
+        "allergens": []
+      },
+      {
+        "code": "7613312370872",
+        "name": "Chewing Gum Ice Tea Sugar Free",
+        "brand": "",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Chewing-gum",
+        "allergens": []
+      },
+      {
+        "code": "5707312007790",
+        "name": "Peppermint chewing gum ( sugar free)",
+        "brand": "Normal",
+        "category": "Snacks,Snacks sucr\u00e9s,Confiseries,Chewing-gum,Chewing-gum sans sucres",
+        "allergens": []
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q11",
+    "query": "chewy mint candy for fresh breath",
+    "difficulty": "hard",
+    "relevant_candies": [
+      {
+        "code": "0022000004888",
+        "name": "WINTERMINT GUM",
+        "brand": "Wrigley's Orbit",
+        "category": "en:chewing-gum",
+        "allergens": []
+      },
+      {
+        "code": "6095948397347",
+        "name": "First Energy Gum Blue mint met cafe\u00efne",
+        "brand": "First Energy Gum",
+        "category": "Snacks,Zoete snacks,Zoetwaren,Kauwgom,Kauwgom (suikervrij)",
+        "allergens": []
+      },
+      {
+        "code": "0892327002542",
+        "name": "Spearmint Sugar Free Sweetened Xylitol Gum, Spearmint",
+        "brand": "Xyloburst",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0073390013875",
+        "name": "Chewing Gum, Spearmint",
+        "brand": "Mentos",
+        "category": "Snacks, Sweet snacks, Confectioneries, Chewing gum, en:sugar-free-chewing-gum",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0059642192086",
+        "name": "Spearmint Chewing Gum, Spearmint",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0034000722082",
+        "name": "Peppermint Chews Candy",
+        "brand": "Ice breakers",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0034000701384",
+        "name": "Ice Cubes Gum, Spearmint",
+        "brand": "Ice breakers",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:gelatin",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0034000700776",
+        "name": "Ice Breakers, Ice Cubes Sugar Free Gum, Spearmint, Spearmint",
+        "brand": "Ice breakers",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:gelatin",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0012546676960",
+        "name": "Trident White, Sugar Free Gum, Spearmint",
+        "brand": "Trident white",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0012546673730",
+        "name": "Trident, Xtra Care, Sugar Free Gum, Peppermint, Peppermint",
+        "brand": "Trident",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q12",
+    "query": "salty licorice from Sweden",
+    "difficulty": "hard",
+    "relevant_candies": [
+      {
+        "code": "5694230174027",
+        "name": "Licorice Salt",
+        "brand": "Saltwerk",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "7350010277866",
+        "name": "Salty Licorice Fish",
+        "brand": "Kolsvart",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "6412500030090",
+        "name": "soft Licorice SALTY CARAMEL",
+        "brand": "Panda",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "7315120003781",
+        "name": "Fyrtakt Salty Licorice",
+        "brand": "IKEA",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "5701049513265",
+        "name": "Salty Licorice Bears",
+        "brand": "Carletti",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0829185991145",
+        "name": "Double Salted Licorice",
+        "brand": "Dutch Traditions",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "5710183010394",
+        "name": "Salty Licorice",
+        "brand": "The Candy Raisin",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "9309001264345",
+        "name": "Salted Licorice Flavoured Cold Pressed Protein Bar",
+        "brand": "Fibre Boost",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0814417023923",
+        "name": "Jacobson Co Salty Natural Licorice",
+        "brand": "Jacobsen Co",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0040232183935",
+        "name": "Salty Licorice",
+        "brand": "Jacobsen Salt Co.",
+        "category": "",
+        "allergens": [
+          "en:milk"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q13",
+    "query": "holiday chocolate gift box",
+    "difficulty": "hard",
+    "relevant_candies": [
+      {
+        "code": "0076740070399",
+        "name": "Sampler milk chocolate assortment",
+        "brand": "Whitman's",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260040312",
+        "name": "Russell stover, texas assortment chocolate",
+        "brand": "Russell Stover,  Russell Stover Candies Inc.",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260041081",
+        "name": "Russell stover, limited edition premium assortment milk & dark chocolate",
+        "brand": "Russell Stover,  Russell Stover Candies Inc.",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260041586",
+        "name": "Russell stover, premium all milk assortment",
+        "brand": "Russell Stover,  Russell Stover Candies Inc.",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260042163",
+        "name": "Dairy cream caramel assortment in rich, premium milk and dark chocolate, dairy cream caramel",
+        "brand": "Russell Stover,  Russell Stover Candies Inc.",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260048356",
+        "name": "Russell stover, cakes, cookies & pies assortment",
+        "brand": "Russell Stover,  Russell Stover Candies Inc.",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:gluten",
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260042439",
+        "name": "Fine milk and dark chocolate assortment",
+        "brand": "Russell Stover,  Russell Stover Candies Inc.",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260048271",
+        "name": "Dark chocolate, assortment",
+        "brand": "Russell Stover,  Russell Stoves Candies  Llc",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:eggs",
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260062147",
+        "name": "Chocolate Assortment",
+        "brand": "Russell Stover",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:milk",
+          "en:nuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0077260062192",
+        "name": "Russell stover, nut cluster assortment",
+        "brand": "Russell Stover",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q14",
+    "query": "vegan organic fruit snacks",
+    "difficulty": "hard",
+    "relevant_candies": [
+      {
+        "code": "0094723500053",
+        "name": "Veggie-Go's, Tropikale Organic Chewy Fruit & Veggie Snacks",
+        "brand": "S.A.C. Industries  Inc.",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0722252381316",
+        "name": "Cheery cherry organic twisted fruit + veggie snack, cheery cherry",
+        "brand": "Clif,  Clif Bar And Company",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0810165010284",
+        "name": "Bonbons Bio et Vegan g\u00e9lifi\u00e9s au go\u00fbt de fruits",
+        "brand": "YumEarth",
+        "category": "Snacks, Sweet snacks, Confectioneries, en:gummi-candies",
+        "allergens": [
+          "en:gluten"
+        ]
+      },
+      {
+        "code": "0810165013735",
+        "name": "Bonbons Bio et Vegan g\u00e9lifi\u00e9s au go\u00fbt de grenade",
+        "brand": "Yumearth",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Bonbons g\u00e9lifi\u00e9s, Ours g\u00e9lifi\u00e9s",
+        "allergens": [
+          "en:gluten"
+        ]
+      },
+      {
+        "code": "3760091577887",
+        "name": "Bonbons coeurs bio et vegan",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "3760091577870",
+        "name": "Bonbons serpents Bio et vegans",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0805509004227",
+        "name": "Organic fruit gummy bears without Gelatin (vegan)",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies, Gummi candies, Gummy bears",
+        "allergens": []
+      },
+      {
+        "code": "0846675002327",
+        "name": "Plum Organics, Shredz, Organic Fruit & Veggie Snacks For Kids, Super Apple, Super Apple",
+        "brand": "Plum organics",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "3700650912896",
+        "name": "bonbon cola vegan et bio",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0855697006244",
+        "name": "Organic fruit & veggie snacks, apple, strawberry & beet",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q15",
+    "query": "spicy chili dark chocolate",
+    "difficulty": "hard",
+    "relevant_candies": [
+      {
+        "code": "0627733007030",
+        "name": "Dark chocolate hazelnuts with chili",
+        "brand": "Organic Traditions",
+        "category": "Food additives",
+        "allergens": []
+      },
+      {
+        "code": "0602652170935",
+        "name": "Kind, nuts & spices bar, dark chocolate chili almond",
+        "brand": "Kind,  Kind Inc.",
+        "category": "Snacks",
+        "allergens": [
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0602652171932",
+        "name": "Nuts & spices bar, dark chocolate chili almond",
+        "brand": "Kind,  Kind Inc.",
+        "category": "Snacks",
+        "allergens": [
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0602652171956",
+        "name": "Kind, bars, dark chocolate chili almond",
+        "brand": "Kind",
+        "category": "Snacks",
+        "allergens": [
+          "en:milk",
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0674563551035",
+        "name": "Red Stone's, Dark Belgian Chocolate, Red Chili With Curry",
+        "brand": "Redstone Foods Inc.",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0674942021630",
+        "name": "Hachez, superior dark chocolate, mango-chili",
+        "brand": "Hachez",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies, Chocolates, Dark chocolates",
+        "allergens": []
+      },
+      {
+        "code": "0708656000152",
+        "name": "Green & black's, organic dark chocolate bar, spiced chili",
+        "brand": "Green & Black's",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0722252143259",
+        "name": "Dark chocolate chili almond fruit + nut bar, dark chocolate chili almond",
+        "brand": "Clif Bar And Company",
+        "category": "Snacks",
+        "allergens": [
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "0722252343253",
+        "name": "Dark chocolate chili almond fruit + nut bars, dark chocolate chili almond",
+        "brand": "Clif,  Clif Bar And Company",
+        "category": "Snacks",
+        "allergens": [
+          "en:nuts"
+        ]
+      },
+      {
+        "code": "0736211871497",
+        "name": "Posh Chocolat, Dark Chocolate, Chili Peppers",
+        "brand": "Aqualink Nevada  Llc",
+        "category": "",
+        "allergens": [
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q16",
+    "query": "nut-free dark chocolate made on Friday",
+    "difficulty": "very hard",
+    "relevant_candies": [
+      {
+        "code": "0008725247069",
+        "name": "Dark Chocolate Nonpareils",
+        "brand": "Jewel Osco,  Long Grove Confectionery Co.",
+        "category": "null",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0009542011376",
+        "name": "Dark Chocolate Cookie",
+        "brand": "Lindt & Sprungli Gmbh",
+        "category": "null",
+        "allergens": [
+          "en:gluten",
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0009542020361",
+        "name": "Dark Chocolate With Pieces Of Lychee",
+        "brand": "Lindt",
+        "category": "null",
+        "allergens": [
+          "en:apple",
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0011110844026",
+        "name": "Dark Chocolate",
+        "brand": "Simple Truth Organic,  The Kroger Co.",
+        "category": "undefined",
+        "allergens": []
+      },
+      {
+        "code": "0011150734776",
+        "name": "Dark Chocolate Banana Chips",
+        "brand": "Roundy's,  Gki",
+        "category": "undefined",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0011150734783",
+        "name": "Organic Dark Chocolate Cranberries",
+        "brand": "Simply Roundy's,  Gki",
+        "category": "undefined",
+        "allergens": [
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0011677905048",
+        "name": "Vigneri, Give Collection Rich Dark Chocolate Egg",
+        "brand": "Gelateria Patisceria Vigneri",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0013065503263",
+        "name": "Landies Candies, 56% Dark Chocolate For Wine",
+        "brand": "Landies Candies Co. Inc.",
+        "category": "Snacks, Sweet snacks, Cocoa and its products, Confectioneries, Chocolate candies",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "5060719926515",
+        "name": "Black Forest Cherry Dark Chocolate",
+        "brand": "Montezuma\u2019s",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0020527011297",
+        "name": "Dark Chocolate Sea Salt Caramels",
+        "brand": "World Consolidated Industries",
+        "category": "undefined",
+        "allergens": [
+          "en:milk",
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {
+      "excluded_allergens": [
+        "nut"
+      ],
+      "available_weekday": "friday"
+    }
+  },
+  {
+    "query_id": "Q17",
+    "query": "gluten-free and milk-free strawberry gummies",
+    "difficulty": "very hard",
+    "relevant_candies": [
+      {
+        "code": "0810165016248",
+        "name": "Pomegranate pucker, mango tango, perfectly peach, strawberry smash gummy bears",
+        "brand": "Yumearth",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies, Gummi candies, Gummy bears",
+        "allergens": [
+          "en:gelatin"
+        ]
+      },
+      {
+        "code": "0819893022712",
+        "name": "Target corporation, gummy bunny, strawberry",
+        "brand": "Target Corporation,  Maud Borup  Inc.",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:gelatin",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0819893024099",
+        "name": "Maud borup, gummy bunny, strawberry",
+        "brand": "Maud Borup,  Maud Borup  Inc.",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:gelatin",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0831366007057",
+        "name": "Ludo, giant gummy bunny, gummy candy, strawberry",
+        "brand": "Ludo",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": [
+          "en:gelatin"
+        ]
+      },
+      {
+        "code": "0845120050470",
+        "name": "Peppa Pig, Gummy Ducks, Strawberry, Orange, Green Apple, Blueberry Artificially Flavored",
+        "brand": "Primary Colors Design Corp",
+        "category": "",
+        "allergens": [
+          "en:apple",
+          "en:gelatin",
+          "en:orange"
+        ]
+      },
+      {
+        "code": "0856501005019",
+        "name": "Loco, School Of Fish Gummies, Orange, Strawberry, Lemon, Grape",
+        "brand": "Ameriexports Enterprises  Llc.",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0886786030932",
+        "name": "Teenee Beanee, Jelly Beans, Savannah Strawberry",
+        "brand": "Peeps & Company",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies, Gummi candies, Jelly beans",
+        "allergens": []
+      },
+      {
+        "code": "0897261001156",
+        "name": "Tasty, organic fruit gummy snacks, strawberry, peach, tangerine, lemon, tropical & mixed berry",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "5000354168246",
+        "name": "Hartley's 10 CAL strawberry FLAVOUR JELLY",
+        "brand": "Hartley's",
+        "category": "en:confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "8410525122347",
+        "name": "Bonbon strawberry rings",
+        "brand": "Fini",
+        "category": "",
+        "allergens": []
+      }
+    ],
+    "filters": {
+      "excluded_allergens": [
+        "gluten",
+        "milk"
+      ]
+    }
+  },
+  {
+    "query_id": "Q18",
+    "query": "dairy-free caramel sweets",
+    "difficulty": "very hard",
+    "relevant_candies": [
+      {
+        "code": "8410525159749",
+        "name": "Fini Holiday Caramelo De Goma",
+        "brand": "Fini",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons",
+        "allergens": []
+      },
+      {
+        "code": "8410525211225",
+        "name": "Sugar shuffle caramelos de goma surtidos",
+        "brand": "Fini",
+        "category": "Botanas, Snacks dulces, Dulces, Golosinas",
+        "allergens": []
+      },
+      {
+        "code": "8410525228384",
+        "name": "Savanna mix caramelos de goma surtidos sin gluten",
+        "brand": "Fini",
+        "category": "Snacks, Sweet snacks, Confectioneries, Candies",
+        "allergens": [
+          "en:gelatin"
+        ]
+      },
+      {
+        "code": "8413209312072",
+        "name": "Caramelos Candies Halloween",
+        "brand": "Intervan",
+        "category": "Aliments festifs, Aliments et boissons d'Halloween",
+        "allergens": []
+      },
+      {
+        "code": "8426617005146",
+        "name": "Funky mix surtido de caramelos de goma",
+        "brand": "Haribo",
+        "category": "Lanches comida, Lanches doces, Confeitaria, Rebu\u00e7ados e gomas",
+        "allergens": []
+      },
+      {
+        "code": "6374804529154",
+        "name": "Caramel nut chew",
+        "brand": "Atkins",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "8719189419009",
+        "name": "Caramel Choco Chew",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "4901326036123",
+        "name": "Caramel Cream Frappe Candy",
+        "brand": "Kasugai",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0077034018424",
+        "name": "Caramel sweet n salty",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "8718046024578",
+        "name": "Lonka Fudge Caramel",
+        "brand": "Lonka",
+        "category": "",
+        "allergens": [
+          "en:nuts",
+          "en:peanuts",
+          "en:soybeans"
+        ]
+      }
+    ],
+    "filters": {
+      "excluded_allergens": [
+        "milk"
+      ]
+    }
+  },
+  {
+    "query_id": "Q19",
+    "query": "organic honey drops without lemon",
+    "difficulty": "very hard",
+    "relevant_candies": [
+      {
+        "code": "0856452004406",
+        "name": "Land of milk and honey organic ice cream, land of milk and honey",
+        "brand": "",
+        "category": "Desserts, Frozen foods, Frozen desserts",
+        "allergens": [
+          "en:eggs",
+          "en:milk"
+        ]
+      },
+      {
+        "code": "0030568115243",
+        "name": "Organic hard candies, honey",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0897988000555",
+        "name": "Peanut chocolate honey patties made with organic",
+        "brand": "",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0030034095338",
+        "name": "Organic honey",
+        "brand": "Giant Eagle",
+        "category": "Breakfasts,Spreads,Bee products,Farming products,Sweeteners,Honeys,Sweet",
+        "allergens": []
+      },
+      {
+        "code": "0854751008224",
+        "name": "Halva Organic Honey Sweetened",
+        "brand": "Ohgoodness!",
+        "category": "en:halva",
+        "allergens": []
+      },
+      {
+        "code": "0713757977821",
+        "name": "Organic Wild Raw, Oak Tree Honey, Delicious Flavor With Subtle Caramel Tones",
+        "brand": "Ariadne",
+        "category": "",
+        "allergens": []
+      },
+      {
+        "code": "0810815020014",
+        "name": "Honey stinger, kid's organic waffles, chocolate, chocolate",
+        "brand": "Honey Stinger,  En-R-G Foods Llc",
+        "category": "Snacks",
+        "allergens": [
+          "en:gluten",
+          "en:soybeans"
+        ]
+      },
+      {
+        "code": "0810815020021",
+        "name": "Honey stinger, kids' organic waffles chocolate",
+        "brand": "Honey Stinger,  En-R-G Foods Llc",
+        "category": "",
+        "allergens": [
+          "en:gluten"
+        ]
+      },
+      {
+        "code": "0853715003060",
+        "name": "Organic hard candy blood orange and honey ounces",
+        "brand": "",
+        "category": "Snacks, Sweet snacks, Confectioneries",
+        "allergens": []
+      },
+      {
+        "code": "0897988000371",
+        "name": "Peanut chocolate honey patties made with organic",
+        "brand": "Heavenly Organics  Llc",
+        "category": "",
+        "allergens": [
+          "en:peanuts"
+        ]
+      }
+    ],
+    "filters": {}
+  },
+  {
+    "query_id": "Q20",
+    "query": "haribo candies available on Monday without gluten",
+    "difficulty": "very hard",
+    "relevant_candies": [
+      {
+        "code": "0042238837720",
+        "name": "Rattle-snakes gummi candy",
+        "brand": "Haribo",
+        "category": "",
+        "allergens": [
+          "en:fish"
+        ]
+      },
+      {
+        "code": "3103220020814",
+        "name": "Super frites",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Bonbons g\u00e9lifi\u00e9s",
+        "allergens": []
+      },
+      {
+        "code": "3103220006023",
+        "name": "Chamallow l'original - Confiserie guimauve fantaisie",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Guimauves",
+        "allergens": []
+      },
+      {
+        "code": "3103220006207",
+        "name": "Star mint",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons",
+        "allergens": []
+      },
+      {
+        "code": "3103220006245",
+        "name": "Floppie's",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons",
+        "allergens": []
+      },
+      {
+        "code": "3103220006603",
+        "name": "200G STARMINT HARIBO",
+        "brand": "Haribo",
+        "category": "Snacks,Sweet snacks,Cocoa and its products,Confectioneries,Chocolate candies,Bonbons,Candies,Snacks-sucres",
+        "allergens": []
+      },
+      {
+        "code": "3103220006634",
+        "name": "Chamallows au go\u00fbt fra\u00eecheur",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Guimauves",
+        "allergens": []
+      },
+      {
+        "code": "3103220006658",
+        "name": "Mao Croqui",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons",
+        "allergens": [
+          "en:gelatin"
+        ]
+      },
+      {
+        "code": "3103220009130",
+        "name": "Croco",
+        "brand": "Haribo",
+        "category": "Snacks,Sweet snacks,Confectioneries,Candies,Gummi candies,Gummy crocodiles",
+        "allergens": []
+      },
+      {
+        "code": "3103220009154",
+        "name": "Oeufs au plat",
+        "brand": "Haribo",
+        "category": "Snacks, Snacks sucr\u00e9s, Confiseries, Bonbons, Bonbons g\u00e9lifi\u00e9s",
+        "allergens": []
+      }
+    ],
+    "filters": {
+      "excluded_allergens": [
+        "gluten"
+      ],
+      "available_weekday": "monday"
+    }
+  }
+]
