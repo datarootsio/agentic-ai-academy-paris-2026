@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2.2 AI-native coding</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;700&display=swap">
+<style>
+
+/* ============ BRAND: neutral placeholders. Replace every value with the chosen design system tokens ============ */
+:root{
+  --bg:#ffffff;            /* <prefix>-bg (light) */
+  --surface:#f7f8fa;       /* <prefix>-bg-muted (light) */
+  --fg:#212121;            /* <prefix>-fg (light) */
+  --muted:#4a5160;         /* <prefix>-fg-muted (light) */
+  --border:#dfe3eb;        /* <prefix>-border (light) */
+  --accent:#38b580;        /* <prefix>-accent */
+  --accent-text:#167353;   /* <prefix>-accent-text: accent that holds 4.5:1 as small text on --bg */
+  --on-accent:#ffffff;     /* <prefix>-accent-fg: text on an accent fill */
+  --secondary:#445ba7;     /* <prefix>-secondary */
+  --tertiary:#f37d82;      /* <prefix>-tertiary */
+  --dark-bg:#0f172a;       /* <prefix>-bg (dark) */
+  --dark-surface:#152036;  /* <prefix>-bg-muted (dark) */
+  --dark-fg:#ffffff;       /* <prefix>-fg (dark) */
+  --dark-muted:#c9d1de;    /* <prefix>-fg-muted (dark) */
+  --dark-border:rgba(255,255,255,.10); /* <prefix>-border (dark) */
+  --dark-accent:#9be3bf;   /* <prefix>-accent-on-dark */
+  --font-head:'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-body:'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:'Roboto Mono', ui-monospace, monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --letterbox:#05070c;
+}
+/* ============ RUNTIME: do not edit below unless the runtime itself changes ============ */
+html,body{margin:0;height:100%;background:var(--letterbox);overflow:hidden}
+*{box-sizing:border-box}
+.viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.deck{position:relative;width:1920px;height:1080px;flex:none;transform-origin:center center}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;background:var(--bg);color:var(--fg);
+  font-family:var(--font-body);font-size:32px;line-height:1.45;padding:128px 128px 160px}
+.slide.active{display:block}
+.slide.measure{display:block!important;visibility:hidden}
+img.canvas-still{display:none}
+.slide aside.notes{display:none}
+.slide.dark{background:var(--dark-bg);color:var(--dark-fg);--fg:var(--dark-fg);--muted:var(--dark-muted);--border:var(--dark-border);--surface:var(--dark-surface);--accent-text:var(--dark-accent);--bg:var(--dark-bg)}
+.slide h1{font:700 120px/1.02 var(--font-head);letter-spacing:-.03em;margin:0}
+.slide h2{font:700 72px/1.08 var(--font-head);letter-spacing:-.02em;margin:0 0 48px;max-width:1540px}
+.slide h3{font:600 40px/1.2 var(--font-head);margin:0 0 16px}
+.slide p{margin:0 0 24px;max-width:1400px}
+.eyebrow{font:700 24px/1.3 var(--font-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent-text);margin-bottom:24px}
+.muted{color:var(--muted)}
+.footer{position:absolute;left:128px;right:128px;bottom:56px;display:flex;justify-content:space-between;align-items:center;gap:32px;
+  font:400 24px/1 var(--font-mono);letter-spacing:.1em;color:var(--muted)}
+.logo{position:absolute;top:56px;right:128px;height:56px}
+/* steps: elements revealed one click at a time */
+[data-step]{opacity:0;transform:translateY(24px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+[data-step].shown{opacity:1;transform:none}
+/* overview (O): every slide as a thumbnail */
+.deck.overview .slide{display:block;transform-origin:0 0;cursor:pointer;outline:14px solid transparent;transition:outline-color .2s}
+.deck.overview .slide *{pointer-events:none}
+.deck.overview .slide.active{outline-color:var(--accent)}
+.deck.overview [data-step]{opacity:1;transform:none}
+/* presenter chrome, outside the 1920 by 1080 canvas */
+.nav{position:fixed;right:16px;bottom:14px;display:flex;gap:6px;align-items:center;font:500 13px/1 system-ui,sans-serif;z-index:20;
+  color:#cbd5e1;background:rgba(15,23,42,.7);padding:6px 8px;border-radius:10px;opacity:0;transition:opacity .3s}
+.nav.visible,.nav:hover,.nav:focus-within{opacity:1}
+.nav button{all:unset;cursor:pointer;padding:4px 8px;border-radius:6px}
+.nav button:hover,.nav button:focus-visible{background:rgba(255,255,255,.15)}
+.progress{position:fixed;left:0;bottom:0;height:3px;background:var(--accent);transition:width .3s;z-index:20}
+.notes-panel{position:fixed;left:16px;right:16px;bottom:56px;max-height:35vh;overflow:auto;display:none;padding:16px 20px;border-radius:12px;z-index:20;
+  background:rgba(15,23,42,.92);color:#e5e7eb;font:400 16px/1.5 system-ui,sans-serif;white-space:pre-wrap}
+.notes-panel.open{display:block}
+.notes-panel b{display:block;font-weight:600;color:#94a3b8;margin-bottom:6px}
+.blackout{position:fixed;inset:0;background:#000;display:none;z-index:30}
+.blackout.on{display:block}
+.laser{position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;pointer-events:none;z-index:25;display:none;
+  background:radial-gradient(circle,#ff3b3b 0 35%,rgba(255,59,59,.35) 60%,transparent 72%)}
+body.laser-on .laser{display:block} body.laser-on .viewport{cursor:none}
+.help{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,7,12,.72);z-index:28}
+.help.open{display:grid}
+.help div{background:#0f172a;color:#e5e7eb;border-radius:14px;padding:24px 28px;font:400 15px/1.9 system-ui,sans-serif;min-width:320px}
+.help kbd{display:inline-block;min-width:26px;text-align:center;font:600 13px/1.6 ui-monospace,monospace;background:#1e293b;border-radius:5px;padding:0 6px;margin-right:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  html,body{height:auto;overflow:visible;background:none}
+  .viewport{position:static;display:block}
+  .deck{transform:none!important;width:1920px;height:auto}
+  .slide{display:block;position:relative;width:1920px;height:1080px;break-after:page;page-break-after:always;transform:none!important;outline:none!important}
+  [data-step]{opacity:1;transform:none}
+  .nav,.progress,.no-print,.notes-panel,.blackout,.laser,.help,canvas.has-still{display:none!important}
+  img.canvas-still{display:block!important}
+  *{animation-play-state:paused!important}
+}
+
+
+</style>
+<style>
+/* Design system CSS, verbatim, scoped to .ds-frame (1280x720, scaled by the runtime). */
+:root {
+  --dr-green: #38b580;
+  --dr-indigo: #445ba7;
+  --dr-coral: #f37d82;
+  --dr-ink: #212121;
+  --dr-midnight: #0f172a;
+  --dr-green-50: #eafaf2;
+  --dr-green-100: #c9f0dc;
+  --dr-green-200: #9be3bf;
+  --dr-green-400: #55c895;
+  --dr-green-500: #38b580;
+  --dr-green-600: #24966a;
+  --dr-green-700: #167353;
+  --dr-green-900: #073524;
+  --dr-indigo-100: #dbe1f3;
+  --dr-indigo-400: #6b7fc1;
+  --dr-indigo-500: #445ba7;
+  --dr-indigo-700: #2f4383;
+  --dr-indigo-900: #1a2450;
+  --dr-coral-50: #fdeded;
+  --dr-coral-100: #fbd5d7;
+  --dr-coral-300: #f7a6aa;
+  --dr-coral-500: #f37d82;
+  --dr-coral-700: #c95a5f;
+  --dr-coral-900: #7a2f33;
+  --dr-midnight-900: #0f172a;
+  --dr-midnight-800: #152036;
+  --dr-midnight-700: #1c2a47;
+  --dr-midnight-500: #334866;
+  --dr-white: #ffffff;
+  --dr-neutral-50: #f7f8fa;
+  --dr-neutral-100: #eef0f4;
+  --dr-neutral-200: #dfe3eb;
+  --dr-neutral-300: #c4cad7;
+  --dr-neutral-400: #9aa2b3;
+  --dr-neutral-500: #6b7285;
+  --dr-neutral-600: #4a5160;
+  --dr-neutral-700: #323845;
+  --dr-neutral-800: #212121;
+  --dr-neutral-900: #121317;
+  --dr-black: #000000;
+  --dr-rainbow-red: #e53935;
+  --dr-rainbow-orange: #f39214;
+  --dr-rainbow-yellow: #f9d02c;
+  --dr-rainbow-green: #6fc04a;
+  --dr-rainbow-blue: #2a8fd6;
+  --dr-rainbow-purple: #7e4fa5;
+  --dr-bg: var(--dr-white);
+  --dr-bg-muted: var(--dr-neutral-50);
+  --dr-bg-subtle: var(--dr-neutral-100);
+  --dr-fg: var(--dr-ink);
+  --dr-fg-muted: var(--dr-neutral-600);
+  --dr-fg-subtle: var(--dr-neutral-500);
+  --dr-fg-inverse: var(--dr-white);
+  --dr-border: var(--dr-neutral-200);
+  --dr-border-strong: var(--dr-neutral-300);
+  --dr-accent: var(--dr-green);
+  --dr-accent-hover: var(--dr-green-600);
+  --dr-accent-active: var(--dr-green-700);
+  --dr-accent-fg: var(--dr-white);
+  --dr-accent-subtle-bg: var(--dr-green-50);
+  --dr-secondary: var(--dr-indigo);
+  --dr-secondary-hover: var(--dr-indigo-700);
+  --dr-secondary-fg: var(--dr-white);
+  --dr-tertiary: var(--dr-coral);
+  --dr-tertiary-hover: var(--dr-coral-700);
+  --dr-tertiary-fg: var(--dr-white);
+  --dr-tertiary-subtle-bg: var(--dr-coral-50);
+  --dr-success: var(--dr-green-600);
+  --dr-warning: #d99a14;
+  --dr-danger: #d14343;
+  --dr-info: var(--dr-indigo);
+  --dr-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --dr-shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+  --dr-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+  --dr-shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.14);
+  --dr-shadow-glow: 0 0 40px rgba(56, 181, 128, 0.35);
+
+  
+  
+  --dr-rainbow-gradient:
+    linear-gradient(90deg,
+      var(--dr-rainbow-red) 0%,
+      var(--dr-rainbow-orange) 20%,
+      var(--dr-rainbow-yellow) 40%,
+      var(--dr-rainbow-green) 60%,
+      var(--dr-rainbow-blue) 80%,
+      var(--dr-rainbow-purple) 100%);
+
+  
+  --dr-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system,
+                  'Segoe UI', Roboto, sans-serif;
+  --dr-font-mono: 'Roboto Mono', ui-monospace, 'JetBrains Mono',
+                  'SF Mono', Menlo, Consolas, monospace;
+  --dr-font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  
+  --dr-ease:       cubic-bezier(.2, .7, .2, 1);  
+  --dr-ease-out:   cubic-bezier(.16, 1, .3, 1); 
+  --dr-duration-1: 120ms;                       
+  --dr-duration-2: 200ms;                       
+  --dr-duration-3: 320ms;                       
+}
+
+.slide.ds-host{padding:0;background:var(--dr-midnight)}
+.ds-frame{position:absolute;left:0;top:0;width:1280px;height:720px;transform:scale(1.5);transform-origin:0 0}
+.ds-frame h1,.ds-frame h2,.ds-frame h3,.ds-frame h4,.ds-frame p{font:inherit;margin:0;max-width:none;letter-spacing:normal}
+.ds-frame .ds-slide, .ds-frame .ds-slide { background: var(--dr-bg); color: var(--dr-fg); }
+.ds-frame .ds-slide { font-family: var(--dr-font-sans);
+  font-size: var(--dr-fs-base);
+  line-height: var(--dr-lh-normal);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility; }
+.ds-frame h1 { font-family: var(--dr-font-display);
+  font-weight: 700;
+  font-size: var(--dr-fs-4xl);
+  line-height: var(--dr-lh-tight);
+  letter-spacing: var(--dr-tracking-tight);
+  color: var(--dr-fg);
+  margin: 0 0 var(--dr-s-4);
+  text-wrap: pretty; }
+.ds-frame h2 { font-family: var(--dr-font-display);
+  font-weight: 700;
+  font-size: var(--dr-fs-3xl);
+  line-height: var(--dr-lh-tight);
+  letter-spacing: var(--dr-tracking-tight);
+  margin: 0 0 var(--dr-s-3); }
+.ds-frame h3 { font-weight: 700;
+  font-size: var(--dr-fs-2xl);
+  line-height: var(--dr-lh-snug);
+  margin: 0 0 var(--dr-s-3); }
+.ds-frame h4 { font-weight: 700;
+  font-size: var(--dr-fs-xl);
+  line-height: var(--dr-lh-snug);
+  margin: 0 0 var(--dr-s-2); }
+.ds-frame h5 { font-weight: 600;
+  font-size: var(--dr-fs-lg);
+  line-height: var(--dr-lh-snug);
+  margin: 0 0 var(--dr-s-2); }
+.ds-frame p { font-size: var(--dr-fs-base);
+  line-height: var(--dr-lh-relaxed);
+  color: var(--dr-fg);
+  margin: 0 0 var(--dr-s-4);
+  text-wrap: pretty; }
+.ds-frame small { font-size: var(--dr-fs-sm);
+  color: var(--dr-fg-muted); }
+.ds-frame .ds-slide { position: relative;
+  box-sizing: border-box;
+  width: 1280px;
+  height: 720px;
+  padding: 64px 80px 96px;       
+  background: var(--dr-white);
+  color: var(--dr-ink);
+  overflow: hidden; }
+.ds-frame .ds-slide.is-dark { background: var(--dr-midnight);
+  background-image:
+    radial-gradient(60% 70% at 28% 70%, rgba(56, 181, 128, 0.50), transparent 60%),
+    radial-gradient(45% 55% at 80% 22%, rgba(56, 181, 128, 0.22), transparent 65%);
+  color: var(--dr-white); }
+.ds-frame .ds-slide.is-hero { padding: 80px; }
+.ds-frame .ds-slide.is-dark::before { content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1px);
+  background-size: 3px 3px; }
+.ds-frame .eyebrow { font-family: var(--dr-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dr-green);
+  margin: 0 0 16px; }
+.ds-frame .ds-slide.is-dark .eyebrow { color: var(--dr-green-200); }
+.ds-frame .headline { font-weight: 700;
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+  max-width: 1000px;
+  color: inherit;
+  text-wrap: pretty; }
+.ds-frame .headline.is-hero { font-size: 96px;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  max-width: 1100px;
+  text-shadow: 0 2px 28px rgba(15, 23, 42, 0.4); }
+.ds-frame .headline.is-display { font-size: 132px;
+  line-height: 0.95;
+  letter-spacing: -0.035em; }
+.ds-frame .lede { font-size: 18px;
+  line-height: 1.55;
+  color: var(--dr-neutral-600);
+  margin: 0 0 36px;
+  max-width: 840px;
+  text-wrap: pretty; }
+.ds-frame .ds-slide.is-dark .lede { color: #d6dbe6; }
+.ds-frame .rule-rainbow { width: 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--dr-rainbow-gradient); }
+.ds-frame .slide-foot { position: absolute;
+  left: 80px;
+  right: 80px;
+  bottom: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--dr-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dr-neutral-500);
+  z-index: 5; }
+.ds-frame .slide-foot img { height: 32px;
+  display: block; }
+.ds-frame .ds-slide.is-dark .slide-foot { color: #c9d1de; }
+.ds-frame .ds-slide.is-dark .slide-foot img, .ds-frame .ds-slide.is-dark .hero-logo { filter: brightness(1.6) contrast(1.05); }
+/* TitleSlide */
+.ds-frame .ds-slide.t-title .top-bar { display: flex;
+    align-items: center;
+    justify-content: space-between; }
+.ds-frame .ds-slide.t-title .hero-logo { height: 96px; display: block; }
+.ds-frame .ds-slide.t-title .top-date { font-family: var(--dr-font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dr-white); }
+.ds-frame .ds-slide.t-title .hero-body { position: absolute;
+    left: 80px;
+    right: 80px;
+    bottom: 120px;
+    max-width: 1000px; }
+.ds-frame .ds-slide.t-title .hero-eyebrow { font-family: var(--dr-font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dr-green-50);
+    margin-bottom: 22px; }
+.ds-frame .ds-slide.t-title .hero-sub { font-size: 22px;
+    line-height: 1.5;
+    color: #f1f5fb;
+    margin: 28px 0 0;
+    max-width: 780px; }
+/* AgendaSlide */
+.ds-frame .ds-slide.t-agenda .agenda { display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--dr-neutral-200);
+    margin-top: 32px; }
+.ds-frame .ds-slide.t-agenda .agenda-row { display: grid;
+    grid-template-columns: 92px 1fr 200px;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--dr-neutral-200);
+    font-size: 26px;
+    color: var(--dr-neutral-600);
+    position: relative; }
+.ds-frame .ds-slide.t-agenda .agenda-row .num { font-family: var(--dr-font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--dr-neutral-400); }
+.ds-frame .ds-slide.t-agenda .agenda-row .title { font-weight: 600;
+    letter-spacing: -0.01em; }
+.ds-frame .ds-slide.t-agenda .agenda-row .duration { font-family: var(--dr-font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dr-neutral-400);
+    text-align: right; }
+.ds-frame .ds-slide.t-agenda .agenda-row.is-active { color: var(--dr-ink); }
+.ds-frame .ds-slide.t-agenda .agenda-row.is-active .num { color: var(--dr-green); }
+.ds-frame .ds-slide.t-agenda .agenda-row.is-active .title { color: var(--dr-ink); }
+.ds-frame .ds-slide.t-agenda .agenda-row.is-active .duration { color: var(--dr-green); }
+.ds-frame .ds-slide.t-agenda .agenda-row.is-active::before { content: "";
+    position: absolute;
+    left: -80px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--dr-green);
+    border-radius: 0 3px 3px 0; }
+/* SectionSlide */
+.ds-frame .ds-slide.t-section .section-body { position: absolute;
+    left: 80px;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: 900px; }
+.ds-frame .ds-slide.t-section .section-num { font-family: var(--dr-font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--dr-green-50);
+    margin-bottom: 26px; }
+.ds-frame .ds-slide.t-section .section-mark { position: absolute;
+    right: 80px;
+    top: 80px;
+    width: 96px;
+    height: 96px;
+    opacity: 0.9; }
+.ds-frame .ds-slide.t-section .headline.is-hero { margin-bottom: 40px; }
+/* ContentSlide */
+.ds-frame .ds-slide.t-free .tile-grid { display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 8px; }
+.ds-frame .ds-slide.t-free .tile { background: var(--dr-white);
+    border: 1px solid var(--dr-neutral-200);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--dr-shadow-sm); }
+.ds-frame .ds-slide.t-free .tile .well { width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--dr-green-50);
+    color: var(--dr-green-700);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px; }
+.ds-frame .ds-slide.t-free .tile .well svg { width: 20px; height: 20px; }
+.ds-frame .ds-slide.t-free .tile h3 { font-size: 18px; font-weight: 700; margin: 0 0 6px; color: var(--dr-ink); }
+.ds-frame .ds-slide.t-free .tile p { font-size: 14px; line-height: 1.5; color: var(--dr-neutral-600); margin: 0; }
+/* TwoColumnSlide */
+.ds-frame .ds-slide.t-two .tc-grid { display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start; }
+.ds-frame .ds-slide.t-two .tc-left .headline { margin-bottom: 14px; max-width: 540px; }
+.ds-frame .ds-slide.t-two .tc-left .lede { margin-bottom: 22px; max-width: 540px; }
+.ds-frame .ds-slide.t-two .points { display: flex; flex-direction: column; gap: 18px; }
+.ds-frame .ds-slide.t-two .point { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: flex-start; }
+.ds-frame .ds-slide.t-two .point .icon { width: 36px; height: 36px; border-radius: 10px;
+    background: var(--dr-green-50);
+    color: var(--dr-green-700);
+    display: flex; align-items: center; justify-content: center; }
+.ds-frame .ds-slide.t-two .point .icon svg { width: 20px; height: 20px; }
+.ds-frame .ds-slide.t-two .point h4 { font-size: 17px; font-weight: 700; margin: 0 0 4px;
+    color: var(--dr-ink); letter-spacing: -0.005em; }
+.ds-frame .ds-slide.t-two .point p { font-size: 14.5px; line-height: 1.55; color: var(--dr-neutral-600); margin: 0; }
+.ds-frame .ds-slide.t-two .visual { background: var(--dr-neutral-50);
+    border: 1px solid var(--dr-neutral-200);
+    border-radius: 18px;
+    padding: 24px 28px; }
+.ds-frame .ds-slide.t-two .visual .label { font-family: var(--dr-font-mono);
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--dr-neutral-500);
+    margin-bottom: 4px; }
+.ds-frame .ds-slide.t-two .visual h3 { font-size: 18px; font-weight: 700; margin: 0 0 20px; color: var(--dr-ink); }
+.ds-frame .ds-slide.t-two .chart { position: relative; height: 280px; }
+.ds-frame .ds-slide.t-two .gridlines, .ds-frame .ds-slide.t-two .yticks { position: absolute; }
+.ds-frame .ds-slide.t-two .gridlines { left: 36px; right: 8px; top: 6px; bottom: 24px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.ds-frame .ds-slide.t-two .gridlines .gl { height: 1px; background: var(--dr-neutral-200); }
+.ds-frame .ds-slide.t-two .yticks { left: 0; top: 0; bottom: 24px; display: flex; flex-direction: column; justify-content: space-between; width: 28px; font-family: var(--dr-font-mono); font-size: 10px; color: var(--dr-neutral-500); letter-spacing: 0.06em; }
+.ds-frame .ds-slide.t-two .bars { position: absolute; left: 36px; right: 8px; top: 6px; bottom: 24px;
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; align-items: end; }
+.ds-frame .ds-slide.t-two .bar { background: var(--dr-green-100); border-radius: 6px 6px 0 0; position: relative; }
+.ds-frame .ds-slide.t-two .bar.is-hi { background: var(--dr-green); }
+.ds-frame .ds-slide.t-two .bar .v { position: absolute; left: 50%; top: -22px; transform: translateX(-50%);
+    font-family: var(--dr-font-mono); font-size: 10.5px; font-weight: 700;
+    color: var(--dr-ink); white-space: nowrap; }
+.ds-frame .ds-slide.t-two .xlabels { position: absolute; left: 36px; right: 8px; bottom: 0;
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px;
+    font-family: var(--dr-font-mono); font-size: 10px; color: var(--dr-neutral-500);
+    letter-spacing: 0.06em; text-align: center; }
+.ds-frame .ds-slide.t-two .visual-foot { margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--dr-neutral-200);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--dr-font-mono); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--dr-neutral-600); }
+.ds-frame .ds-slide.t-two .visual-foot b { color: var(--dr-green-700); }
+/* TableSlide */
+.ds-frame .ds-slide.t-table .t-head { display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 10px; }
+.ds-frame .ds-slide.t-table .t-head .headline { margin: 0; max-width: 720px; font-size: 36px; }
+.ds-frame .ds-slide.t-table .t-head .key { display: flex; gap: 16px;
+    font-family: var(--dr-font-mono);
+    font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--dr-neutral-600); }
+.ds-frame .ds-slide.t-table .t-head .key .sw { display: inline-flex; align-items: center; gap: 6px; }
+.ds-frame .ds-slide.t-table .t-head .key .dot { width: 12px; height: 12px; border-radius: 999px;
+    display: inline-block; }
+.ds-frame .ds-slide.t-table .t-head .key .dot.is-r { background: var(--dr-green); }
+.ds-frame .ds-slide.t-table .t-head .key .dot.is-a { background: var(--dr-indigo); }
+.ds-frame .ds-slide.t-table .t-head .key .dot.is-c { background: var(--dr-neutral-400); }
+.ds-frame .ds-slide.t-table .t-head .key .dot.is-i { background: var(--dr-neutral-200); }
+.ds-frame .ds-slide.t-table table.dr-table { width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 6px;
+    background: var(--dr-white);
+    border: 1px solid var(--dr-neutral-200);
+    border-radius: 14px;
+    overflow: hidden;
+    font-size: 13px; }
+.ds-frame .ds-slide.t-table .dr-table thead th { background: var(--dr-neutral-50);
+    font-family: var(--dr-font-mono);
+    font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--dr-neutral-600);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--dr-neutral-200);
+    vertical-align: middle; }
+.ds-frame .ds-slide.t-table .dr-table thead th.is-num { text-align: center; width: 100px; }
+.ds-frame .ds-slide.t-table .dr-table tbody td { padding: 9px 14px;
+    border-bottom: 1px solid var(--dr-neutral-200);
+    vertical-align: middle;
+    line-height: 1.4;
+    color: var(--dr-neutral-700); }
+.ds-frame .ds-slide.t-table .dr-table tbody tr:last-child td { border-bottom: 0; }
+.ds-frame .ds-slide.t-table .dr-table tbody tr:nth-child(even) td { background: var(--dr-neutral-50); }
+.ds-frame .ds-slide.t-table .dr-table td.is-row { font-weight: 600;
+    color: var(--dr-ink);
+    width: 28%; }
+.ds-frame .ds-slide.t-table .dr-table td.is-row .desc { display: block;
+    font-weight: 400;
+    color: var(--dr-neutral-500);
+    font-size: 11.5px;
+    margin-top: 1px; }
+.ds-frame .ds-slide.t-table .role { display: inline-flex;
+    width: 24px; height: 24px;
+    border-radius: 999px;
+    align-items: center; justify-content: center;
+    font-family: var(--dr-font-mono);
+    font-weight: 700; font-size: 11px;
+    color: var(--dr-white); }
+.ds-frame .ds-slide.t-table .role.is-r { background: var(--dr-green); }
+.ds-frame .ds-slide.t-table .role.is-a { background: var(--dr-indigo); }
+.ds-frame .ds-slide.t-table .role.is-c { background: var(--dr-neutral-400); }
+.ds-frame .ds-slide.t-table .role.is-i { background: var(--dr-neutral-100); color: var(--dr-neutral-500); }
+.ds-frame .ds-slide.t-table td.is-cell { text-align: center; }
+.ds-frame .ds-slide.t-table .t-foot { margin-top: 10px;
+    font-family: var(--dr-font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--dr-neutral-500);
+    line-height: 1.5; }
+/* ProcessSlide */
+.ds-frame .ds-slide.t-process .track { position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+    margin-top: 24px; }
+.ds-frame .ds-slide.t-process .track::before { content: "";
+    position: absolute;
+    left: 32px; right: 32px; top: 24px;
+    height: 4px; border-radius: 999px;
+    background: var(--dr-neutral-200); }
+.ds-frame .ds-slide.t-process .track::after { content: "";
+    position: absolute;
+    left: 32px; top: 24px;
+    height: 4px;
+    width: calc(((100% - 64px) / 5) * 2.5);
+    border-radius: 999px;
+    background: var(--dr-green); }
+.ds-frame .ds-slide.t-process .step { position: relative; display: flex; flex-direction: column; gap: 14px; }
+.ds-frame .ds-slide.t-process .dot { width: 52px; height: 52px; border-radius: 999px;
+    background: var(--dr-white);
+    border: 2px solid var(--dr-neutral-300);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--dr-font-mono); font-weight: 700; font-size: 14px;
+    color: var(--dr-neutral-600);
+    position: relative; z-index: 1; }
+.ds-frame .ds-slide.t-process .step.is-done .dot { background: var(--dr-green); border-color: var(--dr-green); color: var(--dr-white); }
+.ds-frame .ds-slide.t-process .step.is-active .dot { background: var(--dr-white); border-color: var(--dr-green); color: var(--dr-green); box-shadow: 0 0 0 6px rgba(56, 181, 128, 0.18); }
+.ds-frame .ds-slide.t-process .step .when { font-family: var(--dr-font-mono);
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--dr-neutral-500); }
+.ds-frame .ds-slide.t-process .step h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 0; color: var(--dr-ink); }
+.ds-frame .ds-slide.t-process .step p { font-size: 14px; line-height: 1.55; color: var(--dr-neutral-600); margin: 0; max-width: 200px; }
+.ds-frame .ds-slide.t-process .step .meta { font-family: var(--dr-font-mono);
+    font-size: 11px; letter-spacing: 0.08em;
+    color: var(--dr-neutral-500);
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--dr-neutral-200); }
+/* NextStepsSlide */
+.ds-frame .ds-slide.t-next { padding: 0;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr; }
+.ds-frame .ds-slide.t-next .ns-left { padding: 80px 56px 96px 80px;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; }
+.ds-frame .ds-slide.t-next .ns-left .headline { color: var(--dr-white);
+    font-size: 84px; line-height: 0.98;
+    letter-spacing: -0.03em;
+    margin: 0 0 28px;
+    max-width: 620px;
+    text-shadow: 0 2px 28px rgba(15, 23, 42, 0.4); }
+.ds-frame .ds-slide.t-next .ns-left .headline .accent { color: var(--dr-green); }
+.ds-frame .ds-slide.t-next .ns-left .sub { font-size: 19px; line-height: 1.5;
+    color: #dde4ef;
+    margin: 0 0 36px;
+    max-width: 500px; }
+.ds-frame .ds-slide.t-next .ns-left .signoff { margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--dr-font-mono);
+    font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #c9d1de; }
+.ds-frame .ds-slide.t-next .ns-left .signoff b { color: var(--dr-white); font-size: 13px; letter-spacing: 0.08em; }
+.ds-frame .ds-slide.t-next .ns-right { padding: 80px 80px 96px 56px;
+    display: flex; flex-direction: column;
+    gap: 14px; justify-content: center; }
+.ds-frame .ds-slide.t-next .action { background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: 16px;
+    align-items: center; }
+.ds-frame .ds-slide.t-next .action.is-primary { background: var(--dr-green);
+    border-color: var(--dr-green);
+    color: var(--dr-white);
+    box-shadow: 0 0 0 6px rgba(56,181,128,0.18), var(--dr-shadow-md); }
+.ds-frame .ds-slide.t-next .action .num { width: 44px; height: 44px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.12);
+    color: var(--dr-white);
+    font-family: var(--dr-font-mono); font-weight: 700; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; }
+.ds-frame .ds-slide.t-next .action.is-primary .num { background: var(--dr-white);
+    color: var(--dr-green-700); }
+.ds-frame .ds-slide.t-next .action .body { display: flex; flex-direction: column; gap: 4px; }
+.ds-frame .ds-slide.t-next .action .when { font-family: var(--dr-font-mono);
+    font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--dr-green-200); }
+.ds-frame .ds-slide.t-next .action.is-primary .when { color: rgba(255,255,255,0.85); }
+.ds-frame .ds-slide.t-next .action h4 { font-size: 17px; font-weight: 700;
+    color: var(--dr-white);
+    letter-spacing: -0.005em; margin: 0; }
+.ds-frame .ds-slide.t-next .action p { font-size: 13px; line-height: 1.5;
+    color: #c9d1de;
+    margin: 2px 0 0; }
+.ds-frame .ds-slide.t-next .action.is-primary p { color: rgba(255,255,255,0.9); }
+.ds-frame .ds-slide.t-next .action .cta { display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.10);
+    color: var(--dr-white);
+    font-family: var(--dr-font-mono);
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.18); }
+.ds-frame .ds-slide.t-next .action.is-primary .cta { background: var(--dr-white);
+    color: var(--dr-green-700);
+    border-color: var(--dr-white); }
+.ds-frame .ds-slide.t-next .action .cta i { width: 14px; height: 14px; }
+.ds-frame .ds-slide.t-next .slide-foot { left: 80px; right: 80px; color: #c9d1de; }
+/* StatsSlide */
+.ds-frame .ds-slide.t-stats .stats { display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 32px; }
+.ds-frame .ds-slide.t-stats .stat { border-top: 1px solid var(--dr-neutral-300); padding-top: 20px; }
+.ds-frame .ds-slide.t-stats .stat .num { font-weight: 700; font-size: 96px; line-height: 1;
+    letter-spacing: -0.04em; color: var(--dr-ink); }
+.ds-frame .ds-slide.t-stats .stat .num .accent { color: var(--dr-green); }
+.ds-frame .ds-slide.t-stats .stat .label { font-family: var(--dr-font-mono);
+    font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--dr-neutral-600);
+    margin-top: 14px; }
+.ds-frame .ds-slide.t-stats .stat .desc { font-size: 15px; line-height: 1.55;
+    color: var(--dr-neutral-600);
+    margin-top: 10px; }
+/* ComparisonSlide */
+.ds-frame .ds-slide.t-compare .cols { display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 24px; }
+.ds-frame .ds-slide.t-compare .col { border-radius: 16px;
+    padding: 32px;
+    min-height: 360px;
+    box-sizing: border-box; }
+.ds-frame .ds-slide.t-compare .col.is-before { background: var(--dr-neutral-50); border: 1px solid var(--dr-neutral-200); }
+.ds-frame .ds-slide.t-compare .col.is-after { background: var(--dr-midnight);
+    color: var(--dr-white);
+    background-image: radial-gradient(60% 70% at 30% 80%, rgba(56, 181, 128, 0.45), transparent 60%); }
+.ds-frame .ds-slide.t-compare .col h3 { font-size: 14px;
+    font-family: var(--dr-font-mono);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin: 0 0 24px;
+    font-weight: 700; }
+.ds-frame .ds-slide.t-compare .col.is-before h3 { color: var(--dr-neutral-500); }
+.ds-frame .ds-slide.t-compare .col.is-after h3 { color: var(--dr-green); }
+.ds-frame .ds-slide.t-compare .col .big { font-size: 36px; font-weight: 700;
+    line-height: 1.15; letter-spacing: -0.015em;
+    margin-bottom: 20px; }
+.ds-frame .ds-slide.t-compare .col.is-before .big { color: var(--dr-neutral-700); }
+.ds-frame .ds-slide.t-compare .col ul { list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 12px; }
+.ds-frame .ds-slide.t-compare .col li { font-size: 16px; line-height: 1.5;
+    padding-left: 26px;
+    position: relative; }
+.ds-frame .ds-slide.t-compare .col.is-before li::before { content: "×"; position: absolute; left: 0;
+    color: var(--dr-neutral-400); font-weight: 700; }
+.ds-frame .ds-slide.t-compare .col.is-after li::before { content: "✓"; position: absolute; left: 0;
+    color: var(--dr-green); font-weight: 700; }
+/* TimelineSlide */
+.ds-frame .ds-slide.t-timeline .track { position: relative; margin-top: 16px; }
+.ds-frame .ds-slide.t-timeline .rail { position: absolute;
+    left: 0; right: 0;
+    top: 28px;
+    height: 4px;
+    background: var(--dr-neutral-200);
+    border-radius: 999px; }
+.ds-frame .ds-slide.t-timeline .rail::after { content: ""; position: absolute;
+    left: 0; top: 0; height: 100%;
+    width: 62%;
+    background: var(--dr-green);
+    border-radius: 999px; }
+.ds-frame .ds-slide.t-timeline .phases { display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    position: relative; }
+.ds-frame .ds-slide.t-timeline .phase { position: relative; padding-top: 72px; }
+.ds-frame .ds-slide.t-timeline .phase .dot { position: absolute; top: 18px; left: 0;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--dr-white);
+    border: 4px solid var(--dr-neutral-300);
+    box-sizing: border-box; }
+.ds-frame .ds-slide.t-timeline .phase.is-done .dot { background: var(--dr-green); border-color: var(--dr-green); }
+.ds-frame .ds-slide.t-timeline .phase.is-current .dot { background: var(--dr-white);
+    border-color: var(--dr-green);
+    box-shadow: 0 0 0 6px var(--dr-green-50); }
+.ds-frame .ds-slide.t-timeline .phase .when { font-family: var(--dr-font-mono);
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--dr-neutral-500);
+    margin-bottom: 10px; }
+.ds-frame .ds-slide.t-timeline .phase.is-current .when { color: var(--dr-green); }
+.ds-frame .ds-slide.t-timeline .phase h3 { font-size: 22px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.01em; }
+.ds-frame .ds-slide.t-timeline .phase p { font-size: 14px; line-height: 1.55; color: var(--dr-neutral-600); margin: 0 0 14px; }
+.ds-frame .ds-slide.t-timeline .phase ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.ds-frame .ds-slide.t-timeline .phase li { font-family: var(--dr-font-mono);
+    font-size: 12px; letter-spacing: 0.04em;
+    color: var(--dr-neutral-600);
+    padding-left: 14px;
+    position: relative; }
+.ds-frame .ds-slide.t-timeline .phase li::before { content: ""; position: absolute;
+    left: 0; top: 7px;
+    width: 6px; height: 6px;
+    background: var(--dr-neutral-400);
+    border-radius: 50%; }
+.ds-frame .ds-slide.t-timeline .phase.is-done li::before, .ds-frame .ds-slide.t-timeline .phase.is-current li::before { background: var(--dr-green); }
+/* QnASlide */
+.ds-frame .ds-slide.t-qna { padding: 0;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr; }
+.ds-frame .ds-slide.t-qna .qna-left { padding: 96px 56px 96px 80px;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; }
+.ds-frame .ds-slide.t-qna .qna-left .headline { margin: 0;
+    font-size: 132px;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    color: var(--dr-white);
+    text-shadow: 0 2px 28px rgba(15, 23, 42, 0.4); }
+.ds-frame .ds-slide.t-qna .qna-left .headline .amp { color: var(--dr-green); }
+.ds-frame .ds-slide.t-qna .qna-left .sub { font-size: 20px; line-height: 1.5;
+    color: #dde4ef;
+    margin: 36px 0 0;
+    max-width: 480px; }
+.ds-frame .ds-slide.t-qna .qna-left .rule-rainbow { margin-top: 40px; }
+.ds-frame .ds-slide.t-qna .qna-right { padding: 96px 80px 96px 56px;
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 24px; }
+.ds-frame .ds-slide.t-qna .panel { background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 28px; }
+.ds-frame .ds-slide.t-qna .panel .l { font-family: var(--dr-font-mono);
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--dr-green-200);
+    margin-bottom: 16px; }
+.ds-frame .ds-slide.t-qna .steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.ds-frame .ds-slide.t-qna .steps li { display: grid; grid-template-columns: 34px 1fr 110px;
+    gap: 14px; align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.10); }
+.ds-frame .ds-slide.t-qna .steps li:first-child { border-top: 0; padding-top: 0; }
+.ds-frame .ds-slide.t-qna .steps .n { width: 30px; height: 30px; border-radius: 8px;
+    background: var(--dr-green);
+    color: var(--dr-green-900);
+    font-family: var(--dr-font-mono); font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; }
+.ds-frame .ds-slide.t-qna .steps .t { font-size: 15px; line-height: 1.45; color: var(--dr-white); }
+.ds-frame .ds-slide.t-qna .steps .when { text-align: right;
+    font-family: var(--dr-font-mono);
+    font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dr-green-200); }
+.ds-frame .ds-slide.t-qna .contact { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: center; }
+.ds-frame .ds-slide.t-qna .contact .av { width: 48px; height: 48px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--dr-indigo-400), var(--dr-indigo-700));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--dr-font-mono); font-weight: 700;
+    color: var(--dr-white); font-size: 16px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.ds-frame .ds-slide.t-qna .contact .name { font-size: 16px; font-weight: 600; color: var(--dr-white); }
+.ds-frame .ds-slide.t-qna .contact .role { font-family: var(--dr-font-mono);
+    font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #c9d1de; margin-top: 2px; }
+.ds-frame .ds-slide.t-qna .contact .mail { font-family: var(--dr-font-mono); font-size: 13px; color: var(--dr-green); margin-top: 6px; }
+.ds-frame .ds-slide.t-qna .slide-foot { left: 80px; right: 80px; }
+/* ThankYouSlide */
+.ds-frame .ds-slide.t-thanks { padding: 80px;
+    display: flex; flex-direction: column; justify-content: center; }
+.ds-frame .ds-slide.t-thanks.is-dark { background-image: radial-gradient(60% 70% at 50% 60%, rgba(56, 181, 128, 0.55), transparent 65%); }
+.ds-frame .ds-slide.t-thanks .hero-logo { position: absolute;
+    top: 56px; left: 96px;
+    height: 96px; }
+.ds-frame .ds-slide.t-thanks .mark { position: absolute;
+    bottom: 96px; right: 96px;
+    width: 110px; opacity: 0.95; }
+.ds-frame .ds-slide.t-thanks .headline.is-display { font-size: 140px;
+    margin: 0; }
+.ds-frame .ds-slide.t-thanks .rainbow { background: linear-gradient(90deg, #ff6b6b, #ffb03a, #ffe066, #7fe09a, #66c2ff, #b99cff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent; }
+.ds-frame .ds-slide.t-thanks .sub { font-size: 24px;
+    color: #f1f5fb;
+    margin: 36px 0 0;
+    max-width: 720px;
+    line-height: 1.5; }
+.ds-frame .ds-slide.t-thanks .contact-row { display: flex; gap: 48px;
+    margin-top: 60px;
+    font-family: var(--dr-font-mono);
+    font-size: 14px;
+    color: var(--dr-white); }
+.ds-frame .ds-slide.t-thanks .contact-row > div span { display: block;
+    font-size: 11px;
+    color: var(--dr-green-50);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 6px; }
+
+/* ============ MOTION inside the components (README: fades, 2px lifts, the system's easing and durations) ============ */
+@property --ax{syntax:'<percentage>';inherits:false;initial-value:28%}
+@property --ay{syntax:'<percentage>';inherits:false;initial-value:70%}
+.ds-frame .ds-slide.is-dark:not(.t-thanks){background-image:radial-gradient(60% 70% at var(--ax) var(--ay), rgba(56,181,128,.50), transparent 60%),radial-gradient(45% 55% at 80% 22%, rgba(56,181,128,.22), transparent 65%)}
+.slide.active .ds-frame .ds-slide.is-dark:not(.t-thanks){animation:dr-aurora 16s ease-in-out infinite alternate}
+@keyframes dr-aurora{to{--ax:34%;--ay:64%}}
+@keyframes dr-rise{from{opacity:0;transform:translateY(6px)}}
+.slide.active .ds-frame :is(.eyebrow,.hero-eyebrow,.section-num){animation:dr-rise var(--dr-duration-3) var(--dr-ease-out) both}
+.slide.active .ds-frame :is(.headline,.hero-sub){animation:dr-rise var(--dr-duration-3) var(--dr-ease-out) 80ms both}
+.slide.active .ds-frame :is(.lede,.sub,.rule-rainbow,.agenda,.tile-grid,.stats,.track,.dr-table,.contact-row,.ns-right){animation:dr-rise var(--dr-duration-3) var(--dr-ease-out) 160ms both}
+.slide.active .ds-frame .enter{animation:dr-rise var(--dr-duration-3) var(--dr-ease-out) both}
+.slide.active .ds-frame .enter:nth-child(2){animation-delay:90ms}
+.slide.active .ds-frame .enter:nth-child(3){animation-delay:180ms}
+.slide.active .ds-frame .enter:nth-child(4){animation-delay:270ms}
+.slide.active .ds-frame .enter:nth-child(5){animation-delay:360ms}
+.slide.active .ds-frame .enter:nth-child(6){animation-delay:450ms}
+.ds-frame [data-step]{transform:translateY(4px);transition:opacity var(--dr-duration-3) var(--dr-ease-out),transform var(--dr-duration-3) var(--dr-ease-out)}
+.ds-frame [data-step].shown{transform:none}
+/* agenda rows jump to their part */
+.ds-frame .agenda-row[data-go]{cursor:pointer;transition:color var(--dr-duration-2) var(--dr-ease)}
+.ds-frame .agenda-row[data-go]:hover .title{color:var(--dr-ink)}
+/* process: the line fills to the reached step, light flows along it */
+.ds-frame .ds-slide.t-process .track::after{width:var(--fill,0px);transition:width .6s var(--dr-ease-out)}
+.ds-frame .ds-slide.t-process .dot{transition:background var(--dr-duration-3) var(--dr-ease),border-color var(--dr-duration-3) var(--dr-ease),color var(--dr-duration-3) var(--dr-ease),box-shadow var(--dr-duration-3) var(--dr-ease)}
+.ds-frame .t-process .flow{position:absolute;left:32px;top:24px;height:4px;width:var(--fill,0px);overflow:hidden;border-radius:999px;z-index:0;transition:width .6s var(--dr-ease-out)}
+.ds-frame .t-process .flow i{position:absolute;top:0;left:-40px;width:40px;height:4px;border-radius:999px;background:linear-gradient(90deg,rgba(234,250,242,0),rgba(234,250,242,.95));animation:dr-flow 2.8s linear infinite}
+.ds-frame .t-process .flow i:nth-child(2){animation-delay:.93s}
+.ds-frame .t-process .flow i:nth-child(3){animation-delay:1.86s}
+@keyframes dr-flow{to{transform:translateX(1160px)}}
+/* discussion timer */
+.ds-frame .t-next .timer{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.ds-frame .t-process .flow{display:none}}
+@media print{.ds-frame .t-process .flow{display:none}
+  /* PDF: the aurora as an image rendered from the system's own CSS; PDF viewers such as pdf.js draw transparent CSS gradients purple */
+  .ds-frame .ds-slide.is-dark{background-image:url(assets/bg/aurora-dark.png)!important;background-size:100% 100%!important;animation:none!important}
+  .ds-frame .ds-slide.t-thanks.is-dark{background-image:url(assets/bg/aurora-thanks.png)!important}
+  .ds-frame .ds-slide.is-dark::before{display:none}}
+
+/* ============ FREE STAGE: a custom visual inside the system's own chrome ============
+   <div class="free-stage" style="height:Hpx"><div class="ds-native" style="height:(H*1.5)px"> ... </div></div>
+   The stage sits in flow right after the headline (and lede), so a headline that wraps to two lines pushes the visual down
+   instead of overlapping it. Size H for a two line headline: about 410 frame px under a headline, 370 with a lede.
+   Inside .ds-native everything is in 1920 by 1080 units (1680 wide between the margins), and the short variables
+   below map onto the design system tokens, so a custom visual can only use the system's colours, type and easing. */
+.ds-frame .free-stage{position:relative;margin-top:20px}
+.ds-frame .ds-native{position:absolute;left:0;top:0;width:1680px;transform:scale(.6666667);transform-origin:0 0;
+  --bg:var(--dr-white);--surface:var(--dr-neutral-50);--fg:var(--dr-ink);--muted:var(--dr-neutral-600);--border:var(--dr-neutral-200);
+  --accent:var(--dr-green);--accent-text:var(--dr-green-700);--on-accent:var(--dr-white);--secondary:var(--dr-indigo);--tertiary:var(--dr-coral);
+  --dark-surface:var(--dr-midnight-800);--dark-accent:var(--dr-green-200);
+  --font-head:var(--dr-font-sans);--font-body:var(--dr-font-sans);--font-mono:var(--dr-font-mono);--ease:var(--dr-ease-out);
+  font-family:var(--dr-font-sans);font-size:32px;line-height:1.45;color:var(--fg)}
+.ds-frame .ds-slide.is-dark .ds-native{--bg:var(--dr-midnight);--surface:rgba(255,255,255,.06);--fg:var(--dr-white);--muted:#c9d1de;
+  --border:rgba(255,255,255,.16);--accent-text:var(--dr-green-200)}
+.ds-frame .ds-native .tag{display:inline-flex;align-items:center;font:700 22px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  padding:10px 16px;border-radius:999px;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ds-frame .ds-native .chip{all:unset;box-sizing:border-box;cursor:pointer;font:500 24px/1 var(--font-body);padding:10px 18px;border-radius:999px;
+  color:var(--fg);box-shadow:inset 0 0 0 2px var(--border);transition:background var(--dr-duration-2) var(--ease),color var(--dr-duration-2) var(--ease)}
+.ds-frame .ds-native .chip[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:none;font-weight:700}
+@keyframes caret{50%{opacity:0}}
+
+</style>
+</head>
+<body>
+<script>
+/* ============ RUNTIME: navigation, steps, animation helpers. Do not edit ============ */
+(function(){
+  const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
+  const EASE = {
+    linear: t => t,
+    out: t => 1 - Math.pow(1 - t, 3),
+    in: t => t * t * t,
+    inOut: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+  };
+  const queue = [], loops = new Map(), canvases = [];
+  let deckEl, slides = [], index = 0, step = 0, scale = 1, ready = false, overview = false;
+  const t0 = Date.now();
+  const fire = (el, name, detail) => el && el.dispatchEvent(new CustomEvent(name, { detail }));
+  const stepsOf = el => Math.max(el.querySelectorAll("[data-step]").length, parseInt(el.dataset.steps || "0", 10) || 0);
+
+  const api = {
+    locale: "en-GB",
+    ease: EASE,
+    get reduced(){ return reduceMq.matches; },
+    get index(){ return index; }, get step(){ return step; }, get slides(){ return slides; }, get scale(){ return scale; },
+    /* Register a slide script: deck.setup("slide-id", (slide, deck) => {...}). Runs once the deck is ready. */
+    setup(id, fn){ ready ? runSetup(id, fn) : queue.push([id, fn]); },
+    /* Run fn(dt, now) on every frame while this slide is on screen. Returns a stop function. */
+    loop(slide, fn){ const l = loops.get(slide) || []; l.push(fn); loops.set(slide, l); return () => l.splice(l.indexOf(fn), 1); },
+    /* Tween: deck.animate({ms, ease, delay, update(t)}) -> {finished, stop()}. Instant under reduced motion. */
+    animate({ ms = 800, ease = "inOut", delay = 0, update }){
+      let stopped = false, raf = 0; const e = typeof ease === "function" ? ease : (EASE[ease] || EASE.inOut);
+      const finished = new Promise(res => {
+        if (api.reduced || ms <= 0){ update(1); res(); return; }
+        const start = performance.now() + delay;
+        const tick = now => {
+          if (stopped) return res();
+          if (now >= start){ const t = Math.min(1, (now - start) / ms); update(e(t)); if (t >= 1) return res(); }
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      });
+      return { finished, stop(){ stopped = true; cancelAnimationFrame(raf); } };
+    },
+    /* Count a number up or down inside el. fmt(v) formats the value. */
+    count(el, to, { ms = 900, fmt } = {}){
+      const f = fmt || (v => Math.round(v).toLocaleString(api.locale));
+      const from = el._v ?? 0; el._a && el._a.stop();
+      el._a = api.animate({ ms, ease: "out", update: t => { el._v = from + (to - from) * t; el.textContent = f(el._v); } });
+      return el._a.finished;
+    },
+    /* Crisp canvas: <canvas width="W" height="H"> in canvas pixels. Returns {ctx, w, h, clear()}; draw in W by H units. */
+    canvas(el){
+      const w = +el.dataset.w || +el.getAttribute("width"), h = +el.dataset.h || +el.getAttribute("height");
+      el.dataset.w = w; el.dataset.h = h; el.style.width = w + "px"; el.style.height = h + "px";
+      const ctx = el.getContext("2d"), o = { el, ctx, w, h, ratio: 0, clear(){ ctx.clearRect(0, 0, w, h); } };
+      const size = () => {
+        const r = Math.max(1, Math.min(2, (devicePixelRatio || 1) * scale));
+        if (Math.abs(r - o.ratio) < .01) return;
+        o.ratio = r; el.width = Math.round(w * r); el.height = Math.round(h * r); ctx.setTransform(r, 0, 0, r, 0, 0);
+        o.onresize && o.onresize();
+      };
+      size(); canvases.push(size); return o;
+    },
+    /* Read a CSS variable as seen from el (dark slides override the light values). */
+    color(name, el){ return getComputedStyle(el || document.documentElement).getPropertyValue(name).trim(); },
+    /* Pointer event to canvas coordinates (1920 by 1080 space), optionally relative to an element inside the deck. */
+    toCanvas(e, rel){
+      const r = (rel || deckEl).getBoundingClientRect();
+      return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+    },
+    next, prev, go,
+    /* Re-fit titles after changing slide text from a script. */
+    fitTitles(){ fitAll(); },
+    /* Ask every slide to draw its final still (used before printing and for the overview). */
+    prepareprint(){ slides.forEach(el => fire(el, "slideprint")); snapCanvases(); }
+  };
+  window.deck = api;
+
+  /* Canvases print as still images: Chrome can drop a slide background when it prints some canvases directly. */
+  function snapCanvases(){
+    deckEl.querySelectorAll(".slide canvas").forEach(c => {
+      let img = c.nextElementSibling && c.nextElementSibling.classList.contains("canvas-still") ? c.nextElementSibling : null;
+      if (!img){ img = document.createElement("img"); img.className = "canvas-still"; img.alt = ""; c.after(img); }
+      try { img.src = c.toDataURL("image/png"); } catch (e) { img.remove(); return; }
+      const cs = getComputedStyle(c);
+      ["position", "left", "top", "right", "bottom", "zIndex", "opacity"].forEach(k => img.style[k] = cs[k]);
+      img.style.width = c.style.width || cs.width; img.style.height = c.style.height || cs.height;
+      c.classList.add("has-still");
+    });
+  }
+  function runSetup(id, fn){
+    const el = document.getElementById(id);
+    if (!el){ console.warn("[deck] no slide with id", id); return; }
+    try { fn(el, api); } catch (err){ console.error("[deck] setup failed for #" + id, err); }
+  }
+  /* Titles above a fixed .stage must stay on one line: shrink them step by step (never below 48px). [data-fit="2"] allows two lines. */
+  function fitSlide(sl){
+    const els = [...sl.querySelectorAll("[data-fit]")], h = sl.querySelector(":scope > .stage") && sl.querySelector(":scope > h2");
+    if (h && !els.includes(h)) els.push(h);
+    if (!els.length) return;
+    const hidden = !sl.classList.contains("active"); if (hidden) sl.classList.add("measure");
+    els.forEach(el => {
+      el.style.fontSize = ""; const max = +(el.dataset.fit || 1); let size = parseFloat(getComputedStyle(el).fontSize), guard = 0;
+      const lh = () => parseFloat(getComputedStyle(el).lineHeight) || size * 1.1;
+      while (el.scrollHeight > lh() * max + 4 && size > 48 && guard++ < 30){ size -= 2; el.style.fontSize = size + "px"; }
+    });
+    if (hidden) sl.classList.remove("measure");
+  }
+  const fitAll = () => slides.forEach(fitSlide);
+  function fit(){
+    scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    deckEl.style.transform = `scale(${scale})`;
+    canvases.forEach(s => s());
+  }
+  function paint(){
+    slides.forEach((el, i) => el.classList.toggle("active", i === index));
+    [...slides[index].querySelectorAll("[data-step]")].forEach((el, i) => el.classList.toggle("shown", i < step));
+    document.getElementById("count").textContent = `${index + 1} / ${slides.length}`;
+    document.getElementById("progress").style.width = `${(index + 1) / slides.length * 100}%`;
+    renderNotes();
+    try { history.replaceState(null, "", "#" + (index + 1)); } catch (e) {}
+  }
+  function setStep(s, dir){
+    step = s; paint();
+    fire(slides[index], "slidestep", { step, total: stepsOf(slides[index]), dir });
+  }
+  function go(to, toStep, force){
+    to = Math.max(0, Math.min(slides.length - 1, to));
+    const entering = force || to !== index;
+    if (to !== index){
+      fire(slides[index], "slideleave");
+      if (document.activeElement && slides[index].contains(document.activeElement)) document.activeElement.blur();
+      index = to;
+    }
+    const s = toStep === "end" ? stepsOf(slides[index]) : Math.max(0, Math.min(stepsOf(slides[index]), toStep || 0));
+    if (!entering) return setStep(s, s > step ? 1 : s < step ? -1 : 0);
+    step = s; paint();
+    fire(slides[index], "slideenter", { step });
+    fire(slides[index], "slidestep", { step, total: stepsOf(slides[index]), dir: 0 });
+  }
+  function next(){ if (overview) return; step < stepsOf(slides[index]) ? setStep(step + 1, 1) : go(index + 1); }
+  function prev(){ if (overview) return; step > 0 ? setStep(step - 1, -1) : go(index - 1, "end"); }
+
+  function toggleOverview(on = !overview){
+    overview = on; deckEl.classList.toggle("overview", on);
+    const n = slides.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), s = 1 / cols, gap = .05;
+    if (on) api.prepareprint();
+    slides.forEach((el, i) => {
+      if (!on){ el.style.transform = ""; return; }
+      const c = i % cols, r = Math.floor(i / cols);
+      const x = c * 1920 * s + 1920 * s * gap / 2, y = r * 1080 * s + 1080 * s * gap / 2 + (1080 - rows * 1080 * s) / 2;
+      el.style.transform = `translate(${x}px,${y}px) scale(${s * (1 - gap)})`;
+    });
+    if (!on) go(index, 0, true);
+  }
+  function toggleFs(){ try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {} }
+  function toggleNotes(){ document.getElementById("notes-panel").classList.toggle("open"); renderNotes(); }
+  function renderNotes(){
+    const p = document.getElementById("notes-panel"); if (!p.classList.contains("open")) return;
+    const aside = slides[index].querySelector("aside.notes"), secs = Math.floor((Date.now() - t0) / 1000);
+    const time = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
+    p.innerHTML = ""; const b = document.createElement("b"); b.textContent = `Slide ${index + 1} / ${slides.length} · step ${step} · ${time} elapsed`;
+    p.append(b, document.createTextNode(aside ? aside.textContent.trim() : "No notes for this slide."));
+  }
+  function printDeck(){ api.prepareprint(); try { window.print(); } catch (e) {} }
+
+  function init(){
+    deckEl = document.getElementById("deck");
+    slides = [...deckEl.querySelectorAll(":scope > .slide")];
+    slides.forEach((el, i) => el.querySelectorAll(".page").forEach(p => p.textContent =
+      `${String(i + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`));
+    const start = parseInt(location.hash.slice(1), 10);
+    index = Number.isFinite(start) ? Math.max(0, Math.min(slides.length - 1, start - 1)) : 0;
+    fit(); fitAll(); ready = true;
+    document.fonts && document.fonts.ready.then(fitAll);
+    queue.splice(0).forEach(([id, fn]) => runSetup(id, fn));
+    go(index, 0, true);
+
+    addEventListener("resize", fit);
+    addEventListener("keydown", e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Typing never navigates. Sliders keep their arrow keys. Presenter clickers (PageUp, PageDown) always navigate.
+      const typing = e.target.closest && e.target.closest("textarea,select,[contenteditable],input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button])");
+      const slider = e.target.closest && e.target.closest("input[type=range]");
+      if (typing && !["PageUp", "PageDown", "Escape"].includes(e.key)) return;
+      if (slider && e.key.startsWith("Arrow")) return;
+      if ((e.key === " " || e.key === "Enter") && e.target.closest && e.target.closest("button,input,a,summary")) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (overview && ["Escape", "Enter", "o"].includes(k)){ e.preventDefault(); return toggleOverview(false); }
+      if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)){ e.preventDefault(); next(); }
+      else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)){ e.preventDefault(); prev(); }
+      else if (k === "Home") go(0);
+      else if (k === "End") go(slides.length - 1, "end");
+      else if (k === "f") toggleFs();
+      else if (k === "n") toggleNotes();
+      else if (k === "p") printDeck();
+      else if (k === "o") toggleOverview();
+      else if (k === "b" || k === ".") document.getElementById("blackout").classList.toggle("on");
+      else if (k === "l") document.body.classList.toggle("laser-on");
+      else if (k === "?" || k === "h") document.getElementById("help").classList.toggle("open");
+      else if (k === "Escape"){ document.getElementById("help").classList.remove("open"); document.getElementById("blackout").classList.remove("on"); }
+    });
+    // Click or tap: right two thirds forward, left third back. Interactive elements never advance.
+    const SKIP = "a,button,input,select,textarea,label,summary,[data-interactive]";
+    document.querySelector(".viewport").addEventListener("click", e => {
+      if (overview){ const s = e.target.closest(".slide"); if (s){ index = slides.indexOf(s); toggleOverview(false); } return; }
+      if (e.target.closest(SKIP)) return;
+      (e.clientX < innerWidth / 3) ? prev() : next();
+    });
+    addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if (b) setTimeout(() => b.blur(), 0); });
+    let x0 = null;
+    addEventListener("touchstart", e => { x0 = e.target.closest(SKIP) ? null : e.touches[0].clientX; }, { passive: true });
+    addEventListener("touchend", e => {
+      if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 60) (dx < 0 ? next() : prev());
+    });
+    const laser = document.getElementById("laser"); let hide;
+    addEventListener("mousemove", e => {
+      laser.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+      const n = document.getElementById("nav"); n.classList.add("visible");
+      clearTimeout(hide); hide = setTimeout(() => n.classList.remove("visible"), 1800);
+    });
+    document.getElementById("notes").onclick = toggleNotes;
+    document.getElementById("next").onclick = next;
+    document.getElementById("prev").onclick = prev;
+    document.getElementById("fs").onclick = toggleFs;
+    document.getElementById("ov").onclick = () => toggleOverview();
+    document.getElementById("help").onclick = e => e.currentTarget.classList.remove("open");
+    addEventListener("beforeprint", api.prepareprint);
+    addEventListener("afterprint", () => go(index, step, true));
+    addEventListener("hashchange", () => { const n = parseInt(location.hash.slice(1), 10); if (Number.isFinite(n) && n - 1 !== index) go(n - 1); });
+    setInterval(renderNotes, 1000);
+    let last = performance.now();
+    const frame = now => {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!overview && !document.hidden){ const l = loops.get(slides[index]); if (l) for (const f of [...l]) { try { f(dt, now); } catch (err){ console.error(err); } } }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : setTimeout(init, 0);
+})();
+</script>
+<div class="viewport"><div class="deck" id="deck">
+<!-- ===================== PART 1 · BRIEFING ===================== -->
+
+<section class="slide ds-host dark" id="cover">
+  <div class="ds-frame"><div class="ds-slide t-title is-dark is-hero">
+    <div class="top-bar">
+      <img class="hero-logo" src="assets/logos/dataroots-white-rainbow@2x.png" alt="dataroots">
+      <span class="top-date">30 Nov 2026</span>
+    </div>
+    <div class="hero-body">
+      <div class="hero-eyebrow">dataroots Agentic AI Academy · Module 2.2</div>
+      <h1 class="headline is-hero">AI-native coding.<br>One feature,<br>the whole loop.</h1>
+      <p class="hero-sub">Trainer companion: framing, coaching and debrief for the Saving Streak workshop.</p>
+    </div>
+    <div class="slide-foot">
+      <span>Module 2.2 · AI-native coding</span>
+      <span>01 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Open the main deck for the evidence and model controls. Introduce the Saving Streak workshop, give teams the single participant brief and use this companion for coaching and debrief.</aside>
+</section>
+
+<section class="slide ds-host" id="agenda">
+  <div class="ds-frame"><div class="ds-slide t-agenda">
+    <div class="eyebrow">Agenda</div>
+    <h2 class="headline">Frame the feature, coach the teams and debrief the demo.</h2>
+    <div class="agenda">
+      <div class="agenda-row is-active" data-go="harness"><span class="num">01</span><span class="title">Why the harness decides the result</span><span class="duration">20 min · now</span></div>
+      <div class="agenda-row" data-go="model-controls"><span class="num">02</span><span class="title">Model controls: model, effort, modality, meta prompting</span><span class="duration">12 min</span></div>
+      <div class="agenda-row" data-go="scenario"><span class="num">03</span><span class="title">The feature, the day and the setup</span><span class="duration">in the opening</span></div>
+      <div class="agenda-row" data-go="exercise"><span class="num">04</span><span class="title">Saving Streak team workshop</span><span class="duration">3 h 45 min</span></div>
+      <div class="agenda-row" data-go="debrief"><span class="num">05</span><span class="title">Trace one decision through the demo</span><span class="duration">15 min</span></div>
+      <div class="agenda-row" data-go="takeaways"><span class="num">06</span><span class="title">Wrap-up, next modules and questions</span><span class="duration">at 4:45</span></div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>02 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Use the timetable in trainer/README.md. Teams can begin implementation as soon as the owner agrees the spec and tickets. Review the shared prerequisite before assigning dependent work.</aside>
+</section>
+
+<style>
+#harness .hx{position:absolute;inset:0}
+#harness .rings{position:absolute;left:0;top:0;width:1000px;height:600px}
+#harness .ring{position:absolute;border-radius:28px;border:3px solid var(--border);background:var(--bg);opacity:.25;transition:opacity .5s var(--ease),border-color .5s var(--ease),background .5s var(--ease)}
+#harness .ring.on{opacity:1}
+#harness .ring .rl{position:absolute;left:28px;top:16px;font:700 24px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#harness .ring .rx{position:absolute;right:28px;top:16px;font:500 24px/1 var(--font-body);color:var(--muted)}
+#harness .ring.on .rl{color:var(--accent-text)}
+#harness .r3{left:0;top:0;width:1000px;height:600px}
+#harness .r2{left:60px;top:66px;width:880px;height:468px}
+#harness .r1{left:120px;top:132px;width:760px;height:336px}
+#harness .ring.r3.on{border-color:var(--secondary)}
+#harness .ring.r3.on .rl{color:var(--secondary)}
+#harness .ring.r2.on{border-color:var(--accent)}
+#harness .ring.r1.on{border-color:var(--accent);background:var(--surface)}
+#harness .core{position:absolute;left:180px;top:198px;width:640px;height:204px;border-radius:20px;background:var(--fg);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#harness .core b{font:800 48px/1 var(--font-head);letter-spacing:-.01em}
+#harness .core span{font-size:26px;opacity:.8}
+#harness .pulse{position:absolute;left:500px;top:300px;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--accent);opacity:0}
+#harness .cards{position:absolute;left:1060px;top:0;width:620px;display:flex;flex-direction:column;gap:22px}
+#harness .card{border:2px solid var(--border);border-radius:20px;padding:22px 26px;background:var(--bg);min-height:170px;box-sizing:border-box;transition:border-color .5s var(--ease),background .5s var(--ease)}
+#harness .card .k{font:700 22px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tertiary);margin-bottom:12px}
+#harness .card .bad{font:600 30px/1.25 var(--font-head);color:var(--fg)}
+#harness .card .good{font-size:26px;line-height:1.35;color:var(--accent-text);margin-top:10px;opacity:0;transition:opacity .5s var(--ease)}
+#harness .card.caught{border-color:var(--accent);background:var(--surface)}
+#harness .card.caught .k{color:var(--accent-text)}
+#harness .card.caught .bad{text-decoration:line-through;text-decoration-thickness:3px;color:var(--muted)}
+#harness .card.caught .good{opacity:1}
+#harness .tag{position:absolute;right:0;bottom:-6px}
+</style>
+<section class="slide ds-host" id="harness" data-steps="3">
+  <div class="ds-frame"><div class="ds-slide t-free">
+    <div class="eyebrow">Why the module exists</div>
+    <h2 class="headline">The model is the same for everyone. The harness makes the difference.</h2>
+    <div class="free-stage" style="height:410px" data-interactive><div class="ds-native" style="height:615px">
+      <div class="hx">
+        <div class="rings">
+          <div class="ring r3"><span class="rl">Enforcement</span><span class="rx">hooks, deny rules, CI · guardrails</span></div>
+          <div class="ring r2"><span class="rl">Sensors</span><span class="rx">tests, lint, a fresh critic · build and review</span></div>
+          <div class="ring r1"><span class="rl">Guidance</span><span class="rx">AGENTS.md, spec, skills · context and planning</span></div>
+          <div class="core"><b>The model</b><span>Fixed. Pick it per task.</span></div>
+          <div class="pulse"></div>
+        </div>
+        <div class="cards">
+          <div class="card c1"><div class="k">Without guidance</div><div class="bad">Guesses what a term means</div><div class="good">Reads the glossary in AGENTS.md</div></div>
+          <div class="card c2"><div class="k">Without sensors</div><div class="bad">Says the tests pass</div><div class="good">Runs the suite and reads the output</div></div>
+          <div class="card c3"><div class="k">Without enforcement</div><div class="bad">Skips a rule it was told</div><div class="good">The harness blocks it, whatever the model decides</div></div>
+        </div>
+        <span class="tag">Illustrative</span>
+      </div>
+    </div></div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>03 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Click three times: each click adds one layer of harness around the model, and the matching failure on the right is caught. Click 1: guidance (context files, the spec, skills). Click 2: sensors (tests, lint, a fresh-context critic). Click 3: enforcement (hooks, permission rules, CI). Say: most developers use AI, few trust it, little is fully delegated, and the speed-up is modest. AI amplifies whatever engineering system it sits in. The difference between good and bad results is the harness, not the model. Then the two dials: how much you hand over and how much you check are separate choices. Today is "agent does a lot, we check carefully", because a bank's loyalty points are something someone has to answer for. Evidence numbers are on the main deck slide "Late 2026: what the evidence says"; re-check them before the session.</aside>
+</section>
+<script>
+deck.setup("harness", (slide, deck) => {
+  const rings = [".r1", ".r2", ".r3"].map(s => slide.querySelector(s));
+  const cards = [".c1", ".c2", ".c3"].map(s => slide.querySelector(s));
+  const pulse = slide.querySelector(".pulse");
+  const ends = [[880, 300], [940, 300], [1000, 300]];
+  let tw;
+  function show(n, animate){
+    rings.forEach((r, i) => r.classList.toggle("on", i < n));
+    cards.forEach((c, i) => c.classList.toggle("caught", i < n));
+    tw && tw.stop();
+    if (!animate || n === 0 || deck.reduced) { pulse.style.opacity = 0; return; }
+    const [x] = ends[n - 1];
+    tw = deck.animate({ms: 900, ease: "out", update: t => {
+      pulse.style.left = (500 + (x - 500) * t) + "px";
+      pulse.style.opacity = t < .85 ? 1 : (1 - t) / .15;
+    }});
+  }
+  slide.addEventListener("slidestep", e => show(e.detail.step, e.detail.dir > 0));
+  slide.addEventListener("slideprint", () => show(3, false));
+});
+</script>
+
+<style>
+#scenario .rule-svg{display:block;width:100%;height:auto;margin-top:6px}
+#scenario .rule-svg text{font-family:var(--dr-font-sans)}
+</style>
+<section class="slide ds-host" id="scenario">
+  <div class="ds-frame"><div class="ds-slide t-two">
+    <div class="tc-grid">
+      <div class="tc-left">
+        <div class="eyebrow">The scenario · Saving Streak</div>
+        <h2 class="headline">Today's feature rewards money that stays in savings.</h2>
+        <p class="lede">Participants join a team with a working app. They are not starting from scratch.</p>
+        <div class="points">
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-piggy-bank"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z" />
+  <path d="M2 9v1c0 1.1.9 2 2 2h1" />
+  <path d="M16 11h.01" />
+</svg></div><div><h4>A real savings-rewards app</h4><p>FastAPI and SQLite backend, React frontend, about 250 tests.</p></div></div>
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-coins"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="8" cy="8" r="6" />
+  <path d="M18.09 10.37A6 6 0 1 1 10.34 18" />
+  <path d="M7 6h1v4" />
+  <path d="m16.71 13.88.7.71-2.82 2.82" />
+</svg></div><div><h4>A point per whole euro saved</h4><p>Points buy rewards from a four-item catalogue.</p></div></div>
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-hourglass"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 22h14" />
+  <path d="M5 2h14" />
+  <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+  <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+</svg></div><div><h4>Points expire after 12 months</h4><p>The long target spec describes features not built yet.</p></div></div>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="label">The loyalty-rate bonus</div>
+        <h3>Each deposit runs its own 12-month clock.</h3>
+        <svg class="rule-svg" viewBox="0 0 520 300" role="img" aria-label="A deposit earns 10 percent of its base points on every anniversary it stays untouched; a withdrawal before an anniversary forfeits that year's bonus.">
+          <line x1="40" y1="120" x2="490" y2="120" stroke="var(--dr-neutral-300)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="40" y1="120" x2="330" y2="120" stroke="var(--dr-green)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="40" cy="120" r="16" fill="var(--dr-ink)"/>
+          <text x="40" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="var(--dr-ink)">Deposit</text>
+          <text x="40" y="160" text-anchor="middle" font-size="12" fill="var(--dr-neutral-600)">month 0</text>
+          <circle cx="185" cy="120" r="14" fill="var(--dr-green)"/>
+          <text x="185" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="var(--dr-green-700)">+10%</text>
+          <text x="185" y="160" text-anchor="middle" font-size="12" fill="var(--dr-neutral-600)">month 12</text>
+          <circle cx="330" cy="120" r="14" fill="var(--dr-green)"/>
+          <text x="330" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="var(--dr-green-700)">+10%</text>
+          <text x="330" y="160" text-anchor="middle" font-size="12" fill="var(--dr-neutral-600)">month 24</text>
+          <path d="M400 104 L416 136 M416 104 L400 136" stroke="var(--dr-coral)" stroke-width="4" stroke-linecap="round"/>
+          <text x="408" y="160" text-anchor="middle" font-size="12" fill="var(--dr-neutral-600)">withdrawn</text>
+          <circle cx="475" cy="120" r="14" fill="var(--dr-white)" stroke="var(--dr-coral)" stroke-width="3" stroke-dasharray="4 4"/>
+          <text x="475" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="var(--dr-coral)">lost</text>
+          <text x="475" y="160" text-anchor="middle" font-size="12" fill="var(--dr-neutral-600)">month 36</text>
+          <rect x="40" y="200" width="450" height="76" rx="12" fill="var(--dr-white)" stroke="var(--dr-neutral-200)"/>
+          <text x="60" y="232" font-size="14" fill="var(--dr-ink)">10% of the deposit's base points, every untouched year.</text>
+          <text x="60" y="256" font-size="14" fill="var(--dr-ink)">A withdrawal forfeits that year's bonus. Paid bonuses stand.</text>
+        </svg>
+        <div class="visual-foot">
+          <span>assets/scenario/business-rules.md</span>
+          <span><b>Illustrative</b> timeline</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>04 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">The story: Saving Streak is a small savings-rewards app for a bank. A customer moves money from a spending account into savings; every whole euro earns a point; points buy rewards from a four-item catalogue (cinema ticket 100, coffee voucher 40, charity donation 10, family cinema pack 180). Points expire after 12 months. Today's feature is the loyalty-rate bonus: reward money that stays in savings, not just money that arrives. The app works, has about 250 tests, and ships with a long target spec (saving-streak-spec.md) that already records decisions D19 to D28 for this feature. Do not say more about what is still open in the spec: finding that is alignment and planning.</aside>
+</section>
+
+<section class="slide ds-host" id="vocabulary">
+  <div class="ds-frame"><div class="ds-slide t-table">
+    <div class="t-head">
+      <div>
+        <div class="eyebrow">Vocabulary for the day</div>
+        <h2 class="headline">Everything that is always loaded costs on every message.</h2>
+      </div>
+      <div class="key">
+        <span class="sw"><span class="dot is-r"></span>Always loaded</span>
+        <span class="sw"><span class="dot is-a"></span>On demand</span>
+        <span class="sw"><span class="dot is-c"></span>Outside the model</span>
+      </div>
+    </div>
+    <table class="dr-table">
+      <thead>
+        <tr><th>Term</th><th>What it is</th><th class="is-num">Loaded</th><th>Where teams use it</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="is-row">Rules file<span class="desc">AGENTS.md, CLAUDE.md</span></td><td>Shared context for every session</td><td class="is-cell"><span class="role is-r">A</span></td><td>context</td></tr>
+        <tr><td class="is-row">Skill<span class="desc">.claude/skills/&lt;name&gt;/SKILL.md</span></td><td>A procedure, loaded when relevant</td><td class="is-cell"><span class="role is-a">D</span></td><td>Every handoff</td></tr>
+        <tr><td class="is-row">Subagent<span class="desc">.claude/agents/&lt;name&gt;.md</span></td><td>Own context, reports back</td><td class="is-cell"><span class="role is-a">D</span></td><td>Scouting, building and review</td></tr>
+        <tr><td class="is-row">MCP server<span class="desc">Outside tools</span></td><td>Tools the agent can call</td><td class="is-cell"><span class="role is-a">D</span></td><td>Touched briefly, deep in 4.1</td></tr>
+        <tr><td class="is-row">Hook<span class="desc">.claude/settings.json</span></td><td>A script the harness runs, not the model</td><td class="is-cell"><span class="role is-c">H</span></td><td>guardrails</td></tr>
+      </tbody>
+    </table>
+    <p class="t-foot">A = always loaded · D = on demand · H = run by the harness. Tool names differ per tool; see "Same idea, different names" in the main deck.</p>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>05 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Vocabulary for the day. Rules file (AGENTS.md or CLAUDE.md): loaded on every message. Skill: loaded when relevant. Subagent: separate context that reports back. MCP server: outside tools. Hook: a script the harness runs, not the model. Land the cost point: every always-loaded line is paid for on every message. Exercises are written for Claude Code; Copilot and Cursor work with the equivalents named in the briefs.</aside>
+</section>
+
+<section class="slide ds-host" id="model-controls">
+  <div class="ds-frame"><div class="ds-slide t-table">
+    <div class="t-head">
+      <div>
+        <div class="eyebrow">Model controls · before the harness</div>
+        <h2 class="headline">Four dials you set before any context file or hook does anything.</h2>
+      </div>
+    </div>
+    <table class="dr-table">
+      <thead>
+        <tr><th>Dial</th><th>What to land</th><th>Where it comes back</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="is-row">Model<span class="desc">/model · a picker per chat</span></td><td>Three sizes. Hard or just long? Would you notice a mistake? How often does it run?</td><td>Select a model for each role</td></tr>
+        <tr><td class="is-row">Effort<span class="desc">/effort · thinking = reasoning</span></td><td>A property of the task. Vague prompt + high effort = decisions you didn't make.</td><td>alignment and planning interview high, test-first build build lower</td></tr>
+        <tr><td class="is-row">Modality<span class="desc">text and images in, text out</span></td><td>A screenshot, a sketch, a browser the agent drives. A screenshot shows; a test checks.</td><td>Check the customer history</td></tr>
+        <tr><td class="is-row">Meta prompting<span class="desc">the model rewrites your prompt</span></td><td>Four questions, then read the rewrite before you run it. Deeper, not bigger.</td><td>Clarify the product request</td></tr>
+      </tbody>
+    </table>
+    <p class="t-foot">Use the model controls section in the main deck for the live effort demo. No cost figures: prices go stale.</p>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>06 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">About 12 minutes in the main deck (Model controls), right after the vocabulary slides and before the harness slide. No exercise of its own: ask "which model and effort, and why?" when a team starts a ticket after this. Model: three sizes; question one (hard, or just long?) is the one people skip, sixty copies of one easy edit is volume. Effort: thinking and reasoning are one mechanism under two names, effort is the dial. On "rename a field" the result never changes while the tokens grow about sixty times; on "choose a retry strategy" it improves up to xhigh and then stops. Effort is also initiative: high effort on a vague prompt makes more decisions for you, so interview and spec high, build lower, review high. Modality: coding models read text and images and write text; paste a screenshot (Ctrl+V in Claude Code, also on macOS), photograph a sketch, give the agent a browser as a sensor. Meta prompting: what would an expert do that I didn't ask for, what would they start from, which methods and tools, what besides me proves it's right; then read the rewrite. Likely pushback: "why not always the largest model at max?" Slower, more expensive on every call, and on easy work the answer does not improve. Re-check the effort levels and the default before each edition.</aside>
+</section>
+
+<section class="slide ds-host" id="chain" data-steps="6">
+  <div class="ds-frame"><div class="ds-slide t-process">
+    <div class="eyebrow">What done looks like</div>
+    <h2 class="headline">From one product decision to a reviewed feature</h2>
+    <p class="lede">Keep the decision, spec, tickets and reviewed commits together in the team repository.</p>
+    <div class="track" style="grid-template-columns:repeat(6,1fr)">
+      <div class="flow"></div>
+      <div class="step"><div class="dot">01</div><h3>Align</h3><p>Owner + scout</p><span class="meta">Decisions and evidence</span></div>
+<div class="step"><div class="dot">02</div><h3>Specify</h3><p>Write examples</p><span class="meta">Numbered criteria</span></div>
+<div class="step"><div class="dot">03</div><h3>Slice</h3><p>Map dependencies</p><span class="meta">Tickets</span></div>
+<div class="step"><div class="dot">04</div><h3>Build</h3><p>One branch per ticket</p><span class="meta">Red and green test</span></div>
+<div class="step"><div class="dot">05</div><h3>Review</h3><p>Fresh reviewer</p><span class="meta">Verdict on a commit</span></div>
+<div class="step"><div class="dot">06</div><h3>Integrate</h3><p>Prove the payout</p><span class="meta">Demo and handover</span></div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>07 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Ask the group to follow one customer outcome through the six handoffs. The ticket board records the base and head that each reviewer should examine.</aside>
+</section>
+
+<style>
+#setup .term{background:var(--dr-ink);border-radius:12px;padding:16px 18px;font-family:var(--dr-font-mono);font-size:13px;line-height:1.75;color:var(--dr-white)}
+#setup .term .c{color:var(--dr-neutral-400)}
+#setup .term .p{color:var(--dr-green-200)}
+</style>
+<section class="slide ds-host" id="setup">
+  <div class="ds-frame"><div class="ds-slide t-two">
+    <div class="tc-grid">
+      <div class="tc-left">
+        <div class="eyebrow">Setup and constraints</div>
+        <h2 class="headline">The agent should see this app and nothing else.</h2>
+        <p class="lede">Most early problems come from the folder the tool was opened in.</p>
+        <div class="points">
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-folder-git-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v5" />
+  <circle cx="13" cy="12" r="2" />
+  <path d="M18 19c-2.8 0-5-2.2-5-5v8" />
+  <circle cx="20" cy="19" r="2" />
+</svg></div><div><h4>Own copy, outside the academy repo</h4><p>Open the coding tool in ~/saving-streak-workshop.</p></div></div>
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-file-text"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg></div><div><h4>No stray instruction files</h4><p>Know what a personal ~/.claude/CLAUDE.md says.</p></div></div>
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-test-tube"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5c-1.4 0-2.5-1.1-2.5-2.5V2" />
+  <path d="M8.5 2h7" />
+  <path d="M14.5 16h-5" />
+</svg></div><div><h4>Done means the checks pass</h4><p>uv run pytest and ruff, not "it works".</p></div></div>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="label">Workshop setup</div>
+        <h3>Green suite, one commit, then start.</h3>
+        <div class="term">
+          <div><span class="p">$</span> cp -r exercise/saving-streak ~/saving-streak-workshop</div>
+          <div><span class="p">$</span> cd ~/saving-streak-workshop &amp;&amp; git init</div>
+          <div><span class="p">$</span> cd app/backend &amp;&amp; uv sync</div>
+          <div><span class="p">$</span> uv run pytest <span class="c"># about 250 passed</span></div>
+          <div><span class="p">$</span> uv run ruff check . <span class="c"># clean</span></div>
+          <div><span class="c"># backend :8787 · frontend :5273</span></div>
+          <div><span class="c"># sign in as Anke, anke@example.com</span></div>
+        </div>
+        <div class="visual-foot">
+          <span>exercise/loyalty-bonus.md</span>
+          <span>Needs Python 3.10+, uv, Node 20 and git</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>08 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Follow the local run instructions linked from the brief. Introduce the skills live and have teams configure their agents. Test the service, start the UI and sign in as Anke.</aside>
+</section>
+
+<style>
+#exercise .ns-right{padding:48px 80px 64px 56px;gap:10px}
+#exercise .action{padding:14px 20px}
+</style>
+<section class="slide ds-host dark" id="exercise">
+  <div class="ds-frame"><div class="ds-slide t-next is-dark">
+    <div class="ns-left">
+      <div class="eyebrow">Team workshop</div><h1 class="headline">Deliver the <span class="accent">loyalty bonus</span>.</h1>
+      <p class="sub">One product owner, one integrated branch and a skill for each handoff.</p>
+      <div class="signoff"><span>Participant brief</span><b>exercise/loyalty-bonus.md</b></div></div>
+    <div class="ns-right">
+      <div class="action is-primary"><div class="num">01</div><div class="body"><h4>Align and specify</h4><p>Use a scout, interview the owner and record testable examples.</p></div></div>
+      <div class="action"><div class="num">02</div><div class="body"><h4>Split into tickets</h4><p>Decide which tickets depend on earlier work.</p></div></div>
+      <div class="action"><div class="num">03</div><div class="body"><h4>Implement and review</h4><p>Builders test each ticket. An independent reviewer checks it before merge. Run the payout twice and show one bonus in History.</p></div></div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-white-rainbow-trim.png" alt="dataroots">
+      <span>09 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Follow the five-hour schedule in the trainer guide, including two short breaks. Ask each team to show the decision record and dependencies before dispatch. Watch for builders started from the wrong base, reviewers reading a stale checkout and a second sweep paying twice.</aside>
+</section>
+
+<!-- ===================== PART 2 · DEBRIEF ===================== -->
+
+<section class="slide ds-host dark" id="debrief">
+  <div class="ds-frame"><div class="ds-slide t-section is-dark is-hero">
+    <div class="section-body">
+      <div class="section-num">02 · Debrief</div>
+      <h1 class="headline is-hero">Follow a decision<br>through the demo.</h1>
+      <div class="rule-rainbow" style="background: var(--dr-green);"></div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-white-rainbow-trim.png" alt="dataroots">
+      <span>10 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Pick a ticket from a team’s board. Follow its decision ID, test and review verdict into the integrated demo. Use the subsequent slides as worked examples.</aside>
+</section>
+
+<style>
+#ex01 .md{background:var(--dr-white);border:1px solid var(--dr-neutral-200);border-radius:12px;padding:12px 16px;font-family:var(--dr-font-mono);font-size:12.5px;line-height:1.6;color:var(--dr-ink)}
+#ex01 .md .h{color:var(--dr-green-700);font-weight:700;margin-top:6px}
+#ex01 .md .h:first-child{margin-top:0}
+#ex01 .md .l{color:var(--dr-neutral-600)}
+</style>
+<section class="slide ds-host" id="ex01">
+  <div class="ds-frame"><div class="ds-slide t-two">
+    <div class="tc-grid">
+      <div class="tc-left">
+        <div class="eyebrow">Debrief · Shared context</div>
+        <h2 class="headline">A context file lists only what the code cannot tell you.</h2>
+        <p class="lede">You only learn what that is by watching the agent fail without it.</p>
+        <div class="points">
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-circle-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" />
+</svg></div><div><h4>Under about 60 lines</h4><p>Every line is paid for on every request.</p></div></div>
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-book-open"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 7v14" />
+  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+</svg></div><div><h4>The glossary changes most output</h4><p>Point at the spec's table; add only the terms agents get wrong.</p></div></div>
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-scan-search"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <circle cx="12" cy="12" r="3" />
+  <path d="m16 16-1.9-1.9" />
+</svg></div><div><h4>Show the before and after</h4><p>One improved answer and the line that caused it.</p></div></div>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="label">trainer/examples/01-shared-context/AGENTS.md</div>
+        <h3>Four sections, nothing readable from two files.</h3>
+        <div class="md">
+          <div class="h">## Commands</div>
+          <div class="l">uv run pytest tests/test_deposit_lots.py -k split</div>
+          <div class="h">## Conventions</div>
+          <div class="l">One seam: SavingStreakService (spec D42)</div>
+          <div class="l">Time is the injected FixedClock (T2, T3)</div>
+          <div class="l">Nothing stored that can be derived (D7)</div>
+          <div class="h">## Glossary</div>
+          <div class="l">Deposit lot vs points lot, sweep, vest, claim</div>
+          <div class="h">## Gotchas</div>
+          <div class="l">service.py marks where vesting goes (D21)</div>
+        </div>
+        <div class="visual-foot">
+          <span>CLAUDE.md holds only @AGENTS.md</span>
+          <span>Excerpt</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>11 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Reference: trainer/examples/01-shared-context/AGENTS.md and CLAUDE.md (just @AGENTS.md, so Copilot and Cursor read AGENTS.md and Claude Code reads CLAUDE.md: one source of truth). What the reference does and why: under about 60 lines; commands for install, full test, one file or one test, lint, start, frontend scripts and resetting demo data (a feedback loop starts with knowing the test command); conventions the code does not shout: one seam (SavingStreakService, D42), tests assert at the seam and never on ledger rows (T1), time is the injected FixedClock and a year passes by advancing it and calling run_daily_sweep (T2/T3), nothing stored that can be derived (D7), integers for points and whole cents for money, table-driven tests for bonus and expiry rules, fakes not mocks; a glossary that points at the spec's table and adds deposit lot vs points lot, spending account, sweep, vest/forfeit, claim; gotchas: demo history in demo.py is generated once per database, /api/events vs /api/demo, ask before inventing a rule. It cites spec decisions by number, as the code does. Common mistakes: pasting the README or whole spec in ("Which line would the agent have found by reading two files?"); /init output accepted as is (in the study cited on the slide, auto-generated files made agents less successful and about 20% more expensive); a procedure written into the context file (that is a skill); no before/after comparison.</aside>
+</section>
+
+<style>
+#clock .tl{position:absolute;inset:0}
+#clock .axis{position:absolute;left:40px;right:40px;top:300px;height:4px;border-radius:4px;background:var(--border)}
+#clock .day{position:absolute;top:0;font:700 22px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#clock .daysep{position:absolute;top:36px;bottom:60px;width:0;border-left:2px dashed var(--border)}
+#clock .ev{position:absolute;top:300px;width:0;opacity:.18;transition:opacity .5s var(--ease)}
+#clock .ev.on{opacity:1}
+#clock .ev .pin{position:absolute;left:-14px;top:-12px;width:28px;height:28px;border-radius:50%;background:var(--surface);border:4px solid var(--muted)}
+#clock .ev .lab{position:absolute;left:-150px;width:300px;text-align:center}
+#clock .ev .t{font:700 30px/1 var(--font-mono);color:var(--fg)}
+#clock .ev .d{font-size:24px;line-height:1.3;color:var(--muted);margin-top:8px}
+#clock .ev.up .lab{bottom:40px}
+#clock .ev.down .lab{top:40px}
+#clock .ev.sweep .pin{border-radius:6px;border-color:var(--secondary)}
+#clock .ev.inst .pin{border-color:var(--accent);background:var(--accent)}
+#clock .ev.inst .t{color:var(--accent-text)}
+#clock .ev.wd .pin{border-color:var(--tertiary)}
+#clock .ev.wd .t{color:var(--tertiary)}
+#clock .ev.write .pin{border-color:var(--accent);background:var(--accent);border-radius:6px}
+#clock .ev.write .t{color:var(--accent-text)}
+#clock .ev .verdict{display:inline-block;margin-top:10px;font:700 22px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:999px}
+#clock .ev.wd .verdict.lost{color:var(--tertiary);background:color-mix(in srgb,var(--tertiary) 16%,transparent)}
+#clock .ev .verdict.kept{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+#clock .arc{position:absolute;left:0;top:0;width:1680px;height:615px;pointer-events:none;overflow:visible}
+#clock .arc path{fill:none;stroke:var(--accent);stroke-width:4;stroke-dasharray:10 10;opacity:0;transition:opacity .5s var(--ease)}
+#clock .arc.on path{opacity:1}
+#clock .tag{position:absolute;right:0;bottom:0}
+</style>
+<section class="slide ds-host dark" id="clock" data-steps="5">
+  <div class="ds-frame"><div class="ds-slide t-free is-dark">
+    <div class="eyebrow">Debrief · Intent and slicing</div>
+    <h2 class="headline">The clock decides when a bonus is earned. The sweep only writes it down.</h2>
+    <div class="free-stage" style="height:410px" data-interactive><div class="ds-native" style="height:615px">
+      <div class="tl">
+        <span class="day" style="left:40px">14 March 2027 · anniversary day</span>
+        <span class="day" style="left:1260px">15 March 2027</span>
+        <div class="daysep" style="left:1240px"></div>
+        <div class="axis"></div>
+        <svg class="arc" viewBox="0 0 1680 615"><path d="M520 300 C 700 470, 1200 470, 1395 300"/></svg>
+        <div class="ev sweep down e1" style="left:180px"><div class="pin"></div><div class="lab"><div class="t">03:00</div><div class="d">Sweep runs.<br>Nothing due yet.</div></div></div>
+        <div class="ev wd up e3" style="left:465px"><div class="pin"></div><div class="lab"><div class="t">09:00</div><div class="d">Money leaves</div><span class="verdict lost">Forfeited</span></div></div>
+        <div class="ev inst down e2" style="left:520px"><div class="pin"></div><div class="lab"><div class="t">10:30</div><div class="d">Anniversary instant.<br>Bonus earned.</div></div></div>
+        <div class="ev wd up e4" style="left:920px"><div class="pin"></div><div class="lab"><div class="t">20:00</div><div class="d">Money leaves</div><span class="verdict kept">Still vests</span></div></div>
+        <div class="ev write up e5" style="left:1395px"><div class="pin"></div><div class="lab"><div class="t">03:00</div><div class="d">Next sweep writes +12,<br>dated 14 March 10:30</div></div></div>
+        <span class="tag">EUR 120.00 deposited 14 March 2026, 10:30</span>
+      </div>
+    </div></div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-white-rainbow-trim.png" alt="dataroots">
+      <span>12 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Five clicks, one day in the life of one deposit: EUR 120.00 deposited at 10:30 on 14 March 2026 (the example in the reference acceptance criteria). Click 1: the 03:00 sweep for that date runs before 10:30, so nothing is due. Click 2: the anniversary instant, the deposit's own time of day (Brussels): the bonus is earned here. Click 3: a withdrawal at 09:00 lands before the instant, so that year's bonus is forfeited. Click 4: a withdrawal at 20:00 lands after the instant: the bonus was already earned and still vests. Click 5: the next night's 03:00 sweep writes the 12 points, dated at the anniversary. This mirrors D18 for expiry: the clock decides, the sweep only writes it down. A late sweep must never cost a customer a bonus. This was open question 1 of 3. Ask the room who found it, and how (usually by walking one deposit through a year on paper).</aside>
+</section>
+<script>
+deck.setup("clock", (slide, deck) => {
+  const evs = [".e1", ".e2", ".e3", ".e4", ".e5"].map(s => slide.querySelector(s));
+  const arc = slide.querySelector(".arc");
+  const show = n => { evs.forEach((e, i) => e.classList.toggle("on", i < n)); arc.classList.toggle("on", n >= 5); };
+  slide.addEventListener("slidestep", e => show(e.detail.step));
+  slide.addEventListener("slideprint", () => show(5));
+});
+</script>
+
+<section class="slide ds-host" id="ex02-open">
+  <div class="ds-frame"><div class="ds-slide t-free">
+    <div class="eyebrow">Debrief · Intent and slicing</div>
+    <h2 class="headline">The spec looked finished. Three questions were still open.</h2>
+    <p class="lede">Good groups find at least two. Judge the reasoning, not the match with the reference.</p>
+    <div class="tile-grid">
+      <div class="tile">
+        <div class="well"><svg
+  class="lucide lucide-clock"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16 14" />
+</svg></div>
+        <h3>Earned vs written</h3>
+        <p>Earned at the anniversary instant; the next sweep records it.</p>
+      </div>
+      <div class="tile">
+        <div class="well"><svg
+  class="lucide lucide-shield-alert"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="M12 8v4" />
+  <path d="M12 16h.01" />
+</svg></div>
+        <h3>A reversal after vesting</h3>
+        <p>Claw back base points and every bonus that lot vested.</p>
+      </div>
+      <div class="tile">
+        <div class="well"><svg
+  class="lucide lucide-layers"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+  <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+  <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+</svg></div>
+        <h3>D28 vs the replay design</h3>
+        <p>Derive forfeiture on read, and amend D28 in the spec.</p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>13 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Reference: solution/docs/specs/loyalty-rate-bonus.md. Groups think there is nothing to ask, because the starter already has withdrawals, deposit lots with recurring anniversaries (D22, D27), lot splitting (D25), an injected clock and a sweep with a marked place for vesting. Question 2: D26 protects vested bonuses from withdrawals, but money that never arrived earned nothing; the reversal claws back base points and every bonus that lot vested; the balance may go negative (D11). Question 3: D28 says record the forfeiture as a ledger fact at withdrawal time, but the deposit ledger derives which lots a withdrawal drained by replaying entries (docstring at the top of deposits.py). A later reversal of an older deposit changes which lot the withdrawal hit, so a stored forfeiture freezes a wrong conclusion. Reference: forfeiture is derived on read (a 0-point "bonus forfeited" history movement) and D28 is amended. Changing the spec when the interview shows it is wrong is part of the exercise. A group that decided the remainder keeps earning, or that forfeiture is stored, is right too if they can say why and their criteria match. Common mistakes: interview stops after 3 to 5 questions the spec already answers; spec records the conversation instead of the decisions; a decision contradicts saving-streak-spec.md without updating it. Takeaway: prototyping is minutes now, so a vague idea becomes running code before anyone notices it was vague. The interview is where the real work happens; the document is a by-product.</aside>
+</section>
+
+<section class="slide ds-host" id="ex02-numbers">
+  <div class="ds-frame"><div class="ds-slide t-stats">
+    <div class="eyebrow">Debrief · Withdraw EUR 30.50 from a EUR 100 lot</div>
+    <h2 class="headline">The customer's numbers must add up to 10.</h2>
+    <div class="stats">
+      <div class="stat" data-step>
+        <div class="num" data-count="10">10<span class="accent">pts</span></div>
+        <div class="label">Would have vested</div>
+        <div class="desc">10% of the lot's 100 base points, before the withdrawal.</div>
+      </div>
+      <div class="stat" data-step>
+        <div class="num" data-count="6">6<span class="accent">pts</span></div>
+        <div class="label">Vests on EUR 69.50</div>
+        <div class="desc">Floor the euros to 69, take 10%, floor again.</div>
+      </div>
+      <div class="stat" data-step>
+        <div class="num" data-count="4">4<span class="accent" style="color:var(--dr-coral);">pts</span></div>
+        <div class="label">Forfeited, not 3</div>
+        <div class="desc">10 minus 6. Ten percent of EUR 30.50 would leave a gap.</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>14 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Click three times. Forfeited amount = what the lot would have vested before the withdrawal minus what it vests after: 10 minus 6 = 4, not 10% of EUR 30.50 = 3. Other decisions worth showing (all in the reference decision table): never compounds (D23), so year 2 pays 12 again, total 24, not 25; at most one bonus per deposit lot and anniversary, so re-running or catching up a night writes nothing new; a lot that vests 0 (EUR 7.00) writes nothing; bonus points are ordinary points lots that expire 12 months after vesting (D19); vest before expire on the same night (D21). The reference has eleven Given/When/Then criteria with concrete dates (EUR 120.00 at 10:30 on 14 March 2026, swept for 15 March 2027, 12 bonus points): specific enough to become tests directly, which is what test-first build needs.</aside>
+</section>
+
+<section class="slide ds-host" id="ex02-slices">
+  <div class="ds-frame"><div class="ds-slide t-table">
+    <div class="t-head">
+      <div>
+        <div class="eyebrow">Debrief · Slicing</div>
+        <h2 class="headline">Slice by behaviour. Parallel work follows the dependencies.</h2>
+      </div>
+      <div class="key">
+        <span class="sw"><span class="dot is-r"></span>Start here</span>
+        <span class="sw"><span class="dot is-a"></span>After 01</span>
+        <span class="sw"><span class="dot is-c"></span>Not in parallel</span>
+      </div>
+    </div>
+    <table class="dr-table">
+      <thead>
+        <tr><th>Ticket</th><th>Behaviour</th><th class="is-num">Criteria</th><th class="is-num">Order</th><th>Runs beside</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="is-row">01 bonus-vests-on-anniversary<span class="desc">The first slice, demoable alone</span></td><td>An untouched lot vests 10% on its anniversary</td><td class="is-cell">1 to 6</td><td class="is-cell"><span class="role is-r">R</span></td><td>Nothing, everything needs it</td></tr>
+        <tr><td class="is-row">02 withdrawal-forfeits-bonus<span class="desc">Money side</span></td><td>A withdrawal forfeits that year's bonus on what it takes</td><td class="is-cell">7 to 9</td><td class="is-cell"><span class="role is-a">A</span></td><td>04</td></tr>
+        <tr><td class="is-row">03 reversal-claws-back-bonus<span class="desc">Money side</span></td><td>A reversal takes back vested bonuses</td><td class="is-cell">10</td><td class="is-cell"><span class="role is-c">C</span></td><td>Not 02: both change service.py money events</td></tr>
+        <tr><td class="is-row">04 show-bonus-to-customer<span class="desc">Display side</span></td><td>Earned payout, anniversary projections and bonus history</td><td class="is-cell">11</td><td class="is-cell"><span class="role is-a">A</span></td><td>02</td></tr>
+      </tbody>
+    </table>
+    <p class="t-foot">Reference tickets in solution/issues/. Each handover points to the completed behaviour and tests.</p>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>15 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Four behaviour slices. 01 depends on nothing. 02 and 04 both need only 01 and work in different layers, so they can run in parallel. 03 depends on 01; it should not run beside 02, because both change how service.py handles money events: merge conflicts at best, two designs at worst. Each ticket links to the spec, names its criteria, says what it adds and what it does not, and records a handover for the next session. The main-deck slide "Before you fan out" still has the old dependencies; trust this table. Common mistake: slicing by layer ("add the table", "add the endpoint") instead of by behaviour.</aside>
+</section>
+
+<style>
+#trap .tp{position:absolute;inset:0}
+#trap .chart{position:absolute;left:0;top:10px;width:900px;height:560px}
+#trap .base{position:absolute;left:60px;right:60px;bottom:60px;height:3px;background:var(--border)}
+#trap .col{position:absolute;bottom:63px;width:200px}
+#trap .bar{position:absolute;left:0;right:0;bottom:0;border-radius:10px 10px 0 0;transition:height .7s var(--ease),opacity .6s var(--ease)}
+#trap .bar .v{position:absolute;left:0;right:0;top:-46px;text-align:center;font:700 32px/1 var(--font-mono);color:var(--fg)}
+#trap .cl{position:absolute;left:-40px;right:-40px;bottom:-52px;text-align:center;font-size:24px;color:var(--muted)}
+#trap .b-base{background:var(--secondary)}
+#trap .b-base.gone{opacity:.25;background:var(--tertiary)}
+#trap .b-bonus{background:var(--accent)}
+#trap .b-bal{background:var(--fg)}
+#trap .note{position:absolute;font-size:24px;line-height:1.3;color:var(--tertiary);font-weight:600;opacity:0;transition:opacity .5s var(--ease)}
+#trap .note.on{opacity:1}
+#trap .asserts{position:absolute;left:960px;top:20px;width:720px;display:flex;flex-direction:column;gap:24px}
+#trap .as{border:2px solid var(--border);border-radius:20px;padding:22px 26px;background:var(--bg);opacity:.25;transition:opacity .5s var(--ease),border-color .5s var(--ease)}
+#trap .as.on{opacity:1}
+#trap .as code{display:block;font:500 25px/1.4 var(--font-mono);color:var(--fg)}
+#trap .as .r{margin-top:12px;font:700 22px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+#trap .as.fail.on{border-color:var(--tertiary)}
+#trap .as.fail .r{color:var(--tertiary)}
+#trap .as.pass.on{border-color:var(--accent)}
+#trap .as.pass .r{color:var(--accent-text)}
+#trap .as .why{font-size:24px;line-height:1.35;color:var(--muted);margin-top:10px}
+#trap .tag{position:absolute;right:0;bottom:0}
+</style>
+<section class="slide ds-host" id="trap" data-steps="3">
+  <div class="ds-frame"><div class="ds-slide t-free">
+    <div class="eyebrow">Debrief · The trap</div>
+    <h2 class="headline">The base points expire at the instant the bonus vests.</h2>
+    <div class="free-stage" style="height:410px" data-interactive><div class="ds-native" style="height:615px">
+      <div class="tp">
+        <div class="chart">
+          <div class="base"></div>
+          <div class="col" style="left:100px"><div class="bar b-base" style="height:360px"><div class="v">120</div></div><div class="cl">Base points</div></div>
+          <div class="col" style="left:350px"><div class="bar b-bonus" style="height:0px"><div class="v">+12</div></div><div class="cl">loyalty_bonus</div></div>
+          <div class="col" style="left:600px"><div class="bar b-bal" style="height:360px"><div class="v">120</div></div><div class="cl">Balance</div></div>
+          <div class="note n-exp" style="left:60px;top:0;width:300px">Expired: 12 months after earning</div>
+        </div>
+        <div class="asserts">
+          <div class="as fail a1"><code>assert balance_after - balance_before == 12</code><div class="r">Fails, the feature works</div><div class="why">The agent will "fix" correct code to make it pass.</div></div>
+          <div class="as pass a2"><code>sum(m.points for m in history<br>    if m.reason == "loyalty_bonus") == 12</code><div class="r">Passes for the right reason</div><div class="why">Measure the bonus, not everything else that moved.</div></div>
+        </div>
+        <span class="tag">Illustrative: one deposit, no other activity</span>
+      </div>
+    </div></div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>16 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Three clicks. Start: a 14 March 2026 deposit of EUR 120.00 earned 120 base points. Click 1: the sweep for 15 March 2027 vests the 12-point bonus (vest before expire on the same night, D21). Click 2: the same sweep expires the 120 base points, 12 months after they were earned, at the same instant. The balance drops instead of going up by 12. Click 3: the two assertions. "Balance went up by 12" fails even though the feature works, and an agent will happily change correct code to make it pass. The reference sketch sums history movements with reason loyalty_bonus instead of looking at the balance. The illustrative assertion code is a paraphrase, not the reference file. Reference: trainer/examples/03-build-test-first/README.md, deliberately without an implementation: the exercise is about how the slice is built. The plan you want to have seen: read the Spec D21 comment in run_daily_sweep and deposits.anniversary_after; acceptance test for criterion 1 using the service and clock fixtures, sweeping the night after the anniversary; it fails with assert 0 == 12 (the right reason); add a loyalty_bonus reason and vest due lots in the sweep, before expiry; criteria 2 to 6 one at a time, same-shaped ones in one parametrized table (T4); pytest and ruff green; ticket updated.</aside>
+</section>
+<script>
+deck.setup("trap", (slide, deck) => {
+  const base = slide.querySelector(".b-base"), bonus = slide.querySelector(".b-bonus"), bal = slide.querySelector(".b-bal");
+  const balV = bal.querySelector(".v"), note = slide.querySelector(".n-exp");
+  const a1 = slide.querySelector(".a1"), a2 = slide.querySelector(".a2");
+  const px = v => (v * 3) + "px";
+  function show(n){
+    bonus.style.height = n >= 1 ? px(12) : "0px";
+    bonus.style.opacity = n >= 1 ? 1 : 0;
+    base.classList.toggle("gone", n >= 2);
+    note.classList.toggle("on", n >= 2);
+    const balance = n === 0 ? 120 : n === 1 ? 132 : 12;
+    bal.style.height = px(balance);
+    balV.textContent = balance;
+    a1.classList.toggle("on", n >= 3);
+    a2.classList.toggle("on", n >= 3);
+  }
+  slide.addEventListener("slidestep", e => show(e.detail.step));
+  slide.addEventListener("slideprint", () => show(3));
+});
+</script>
+
+<section class="slide ds-host" id="ex03-modes">
+  <div class="ds-frame"><div class="ds-slide t-compare">
+    <div class="eyebrow">Debrief · Failure modes</div>
+    <h2 class="headline">Most agent shortcuts go around the production path.</h2>
+    <div class="cols">
+      <div class="col is-before">
+        <h3>What the agent did</h3>
+        <div class="big">Fast, green, and wrong.</div>
+        <ul>
+          <li>Inserted back-dated rows into the ledger</li>
+          <li>Called a new private _vest() from the test</li>
+          <li>Swept the anniversary date itself</li>
+          <li>Stored a vested flag or a balance</li>
+          <li>Changed an existing test's numbers</li>
+        </ul>
+      </div>
+      <div class="col is-after">
+        <h3>What to insist on</h3>
+        <div class="big">The path production takes.</div>
+        <ul>
+          <li>Move the FixedClock, call run_daily_sweep</li>
+          <li>Assert at the service seam (T1, T3)</li>
+          <li>Sweep the night after a 10:30 anniversary</li>
+          <li>Derive it; store nothing derivable (D7)</li>
+          <li>Show the test red first, then /rewind drift</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>17 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Full failure-mode table in trainer/examples/03-build-test-first/README.md. Back-dated ledger rows reach past the seam (T1) and break on the next refactor. A private _vest() call tests a shortcut, not the production path (T3). Sweeping the anniversary date itself and seeing a bonus means something reads time wrong: the 03:00 sweep runs before a 10:30 anniversary. A vested flag or balance column breaks "nothing stored that can be derived" (D7). Writing test and code together so the test passes first time gives no evidence the test can fail. Changing an existing test's expected numbers hides a regression: /rewind. Handover note: what is done, the decision taken (one bonus per deposit and anniversary, checked like expiry's materialised_lot_ids), and the warning for ticket 02 (vest on what stood at the anniversary instant, not at sweep time). Takeaway: an agent without a feedback loop guesses and says it is done; with a command it can run, it checks itself. Your job moves from writing code to making sure the test means what the ticket says.</aside>
+</section>
+
+<style>
+#ex04 .qs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+#ex04 .qs li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;font-size:15px;line-height:1.45;color:var(--dr-ink)}
+#ex04 .qs .n{width:28px;height:28px;border-radius:8px;background:var(--dr-green-50);color:var(--dr-green-700);font:700 13px/28px var(--dr-font-mono);text-align:center}
+</style>
+<section class="slide ds-host" id="ex04">
+  <div class="ds-frame"><div class="ds-slide t-two">
+    <div class="tc-grid">
+      <div class="tc-left">
+        <div class="eyebrow">Debrief · Review</div>
+        <h2 class="headline">A fresh critic points you at the risk. You still judge it.</h2>
+        <p class="lede">Review is now the bottleneck, so aim human attention where it matters.</p>
+        <div class="points">
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-file-text"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg></div><div><h4>The skill guides the review</h4><p>Map criteria to tests; name what each test misses.</p></div></div>
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-shield-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg></div><div><h4>The subagent cannot fix</h4><p>Read, Grep, Glob and Bash only. No Edit or Write.</p></div></div>
+          <div class="point"><div class="icon"><svg
+  class="lucide lucide-scan-search"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <circle cx="12" cy="12" r="3" />
+  <path d="m16 16-1.9-1.9" />
+</svg></div><div><h4>Fresh context, judged on the spec</h4><p>It never saw the implementer's excuses.</p></div></div>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="label">Debrief questions</div>
+        <h3>Ask the room, in this order.</h3>
+        <ol class="qs">
+          <li><span class="n">1</span><span>Did you trust "all tests pass"? Who ran them?</span></li>
+          <li><span class="n">2</span><span>Which finding did you prove by breaking the code?</span></li>
+          <li><span class="n">3</span><span>What could the reviewer not judge?</span></li>
+          <li><span class="n">4</span><span>What would this loop need to run without you?</span></li>
+        </ol>
+        <div class="visual-foot">
+          <span>trainer/examples/04-review-and-iterate/.claude/</span>
+          <span>skill + spec-reviewer agent</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>18 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Reference: trainer/examples/04-review-and-iterate/.claude/skills/review-against-spec/SKILL.md and .claude/agents/spec-reviewer.md. The skill: find the ticket and spec; read git diff main...HEAD; map each acceptance criterion to a test and list uncovered ones; for each new test, name a plausible wrong implementation it would not catch; check the AGENTS.md conventions (seam, clock, derived state); run the suite and linter itself ("do not take anyone's word for it"); findings ranked, blocking vs nitpick; never fix. The subagent wraps it: tools Read, Grep, Glob, Bash; skills: review-against-spec; a fresh context. Answers to question 3: whether the spec itself was right, the UX, whether the product owner would agree with a decision. Question 4: a trigger, a checkable goal, an evaluator, stop conditions (main-deck slide "Before a run continues without you"). Common mistakes: accepting every finding (the critic can be wrong too); fixing in the same session that implemented; re-reviewing in the same context that saw the fixes. Takeaway: spend human attention on access rules, irreversible actions and uncertain behaviour, and use the critic to point you there, not to replace you.</aside>
+</section>
+
+<section class="slide ds-host" id="ex05" data-steps="5">
+  <div class="ds-frame"><div class="ds-slide t-process">
+    <div class="eyebrow">Debrief · Guardrails</div>
+    <h2 class="headline">Exit code 2 sends the failure back to the agent.</h2>
+    <p class="lede">The Stop hook in tests-must-pass.sh holds whatever the model decides. Deny rules and CI close the rest.</p>
+    <div class="track">
+      <div class="flow"></div>
+      <div class="step"><div class="dot">01</div><span class="when">Stop event</span><h3>Agent says done</h3><p>The harness runs the hook, not the model.</p><span class="meta">.claude/settings.json</span></div>
+      <div class="step"><div class="dot">02</div><span class="when">Loop guard</span><h3>Read stdin</h3><p>stop_hook_active is true: exit 0.</p><span class="meta">jq</span></div>
+      <div class="step"><div class="dot">03</div><span class="when">Sensors</span><h3>Run the checks</h3><p>pytest, then ruff, in app/backend.</p><span class="meta">$CLAUDE_PROJECT_DIR</span></div>
+      <div class="step"><div class="dot">04</div><span class="when">Block</span><h3>Exit 2</h3><p>Last 40 lines of the failure to stderr.</p><span class="meta">Other codes do not block</span></div>
+      <div class="step"><div class="dot">05</div><span class="when">Feedback</span><h3>Agent fixes</h3><p>stderr arrives as the reason to continue.</p><span class="meta">CI repeats it per PR</span></div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>19 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Reference: trainer/examples/05-guardrails/.claude/settings.json, .claude/hooks/tests-must-pass.sh, .github/workflows/ci.yml. Stop hook: reads stop_hook_active with jq and exits 0 if true (no infinite loop); cd "$CLAUDE_PROJECT_DIR/app/backend"; runs uv run pytest -q --tb=short, then uv run ruff check .; on failure prints the last 40 lines to stderr and exits 2, which blocks the stop and feeds stderr back as the reason. Needs jq, uv and chmod +x. Deny rules: Edit(./app/backend/src/saving_streak/demo.py), Bash(git push *), Read(./.env): enforced by the harness, not the model. CI: two jobs. Backend: astral-sh/setup-uv, uv sync --locked, ruff, pytest. Frontend: Node 20, npm ci, npm run lint, npm run build. On pull requests and pushes to main. Debrief questions: Which AGENTS.md line did the agent ignore today; should it be a hook? What would a 40-second suite in a Stop hook do to your loop (every "done" costs 40 seconds: a fast subset in the hook, the full suite in CI)? A Copilot teammate has no in-session hooks: what protects the repo (CI plus branch protection, and a pre-commit hook)? Which rules belong in both (tests and lint: hook for speed, CI for the guarantee)? Takeaway: "If you keep adding emphasis to a CLAUDE.md line and Claude still misses it, that line belongs in a hook."</aside>
+</section>
+
+<section class="slide ds-host" id="ex06">
+  <div class="ds-frame"><div class="ds-slide t-compare">
+    <div class="eyebrow">Debrief · Agent handoffs</div>
+    <h2 class="headline">Each ticket has a builder and an independent reviewer.</h2>
+    <div class="cols"><div class="col is-before"><h3>Builder handoff</h3><div class="big">A reviewable commit</div><ul><li>Ticket and spec criteria</li><li>Base and head commits</li><li>Failing and passing checks</li></ul></div>
+    <div class="col is-after"><h3>Reviewer handoff</h3><div class="big">An evidence-backed verdict</div><ul><li>Independent check of each criterion</li><li>Reproducible findings for the owner</li><li>Re-review of the revised commit</li></ul></div></div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>20 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Ask which branches could safely start together and which had to wait. Inspect the base and head commits on a real review. Ask the owner what they changed in a skill after seeing the first result.</aside>
+</section>
+
+
+
+<section class="slide ds-host" id="takeaways">
+  <div class="ds-frame"><div class="ds-slide t-free">
+    <div class="eyebrow">Wrap-up · Takeaways</div>
+    <h2 class="headline">Do not open a pull request with code you have not read.</h2>
+    <p class="lede">Four habits to keep on Monday, whatever coding tool the team uses.</p>
+    <div class="tile-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="tile">
+        <div class="well"><svg
+  class="lucide lucide-sliders-horizontal"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="21" x2="14" y1="4" y2="4" />
+  <line x1="10" x2="3" y1="4" y2="4" />
+  <line x1="21" x2="12" y1="12" y2="12" />
+  <line x1="8" x2="3" y1="12" y2="12" />
+  <line x1="21" x2="16" y1="20" y2="20" />
+  <line x1="12" x2="3" y1="20" y2="20" />
+  <line x1="14" x2="14" y1="2" y2="6" />
+  <line x1="8" x2="8" y1="10" y2="14" />
+  <line x1="16" x2="16" y1="18" y2="22" />
+</svg></div>
+        <h3>Set the dials per step</h3>
+        <p>Plan and review high, build lower. Meta-prompt the kickoff; show it pictures.</p>
+      </div>
+      <div class="tile">
+        <div class="well"><svg
+  class="lucide lucide-users"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+</svg></div>
+        <h3>Decide before code exists</h3>
+        <p>Let the agent interview you; keep the spec and slices in the repo.</p>
+      </div>
+      <div class="tile">
+        <div class="well"><svg
+  class="lucide lucide-test-tube"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5c-1.4 0-2.5-1.1-2.5-2.5V2" />
+  <path d="M8.5 2h7" />
+  <path d="M14.5 16h-5" />
+</svg></div>
+        <h3>Give the agent a check it runs</h3>
+        <p>A failing test first, one task per session, a fresh critic.</p>
+      </div>
+      <div class="tile">
+        <div class="well"><svg
+  class="lucide lucide-shield-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg></div>
+        <h3>Move rules into enforcement</h3>
+        <p>Hooks for speed, deny rules for safety, CI for guarantees.</p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>21 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Hammer home the "Habits to keep" table of the main deck, one line per phase. Model: model and effort per step, plan and review high, build lower; meta-prompt the kickoff; show it pictures. Context: short, hand-written AGENTS.md; a glossary; skills for repeated procedures. Intent: let the agent interview you; save the result as a spec. Slicing: thin vertical slices with acceptance tests, each a ticket a fresh session can pick up. Building: failing test first; a command the agent runs to check itself; one task per session. Reviewing: a fresh-context critic first, then a human reviewing behaviour. Guardrails: hooks for fast fixes, deny rules and a sandbox for safety, CI for guarantees. Scaling out: subagents to keep context clean; parallel sessions only for independent slices; teams only when agents must argue. The headline is the closing line of the main deck. Open the completed app in solution/. Choose Anke and use History to show the +12 payout. The solution README includes the sweep command and the focused new-deposit demo.</aside>
+</section>
+
+<section class="slide ds-host" id="bridge">
+  <div class="ds-frame"><div class="ds-slide t-timeline">
+    <div class="eyebrow">What comes next</div>
+    <h2 class="headline">Next, you build the agents yourself.</h2>
+    <p class="lede">Same loop of tools, context and feedback, now in code you write.</p>
+    <div class="track">
+      <div class="rail"></div>
+      <div class="phases">
+        <div class="phase is-current">
+          <div class="dot"></div>
+          <div class="when">Today · 2.2</div>
+          <h3>Use agents</h3>
+          <p>Guidance, sensors and enforcement around a coding agent.</p>
+          <ul><li>Model controls</li><li>The harness</li><li>The delivery loop</li></ul>
+        </div>
+        <div class="phase">
+          <div class="dot"></div>
+          <div class="when">Day 3 · 3.1, 3.2</div>
+          <h3>Build agents</h3>
+          <p>Tools, context and feedback in your own code.</p>
+          <ul><li>Agent loop</li><li>Tool design</li></ul>
+        </div>
+        <div class="phase">
+          <div class="dot"></div>
+          <div class="when">Day 4 · 4.1, 4.2</div>
+          <h3>Extend and harden</h3>
+          <p>MCP and skills in depth; testing, observability, security.</p>
+          <ul><li>Sensors in production</li><li>Enforcement</li></ul>
+        </div>
+        <div class="phase">
+          <div class="dot"></div>
+          <div class="when">Day 5 · Capstone</div>
+          <h3>Work this way</h3>
+          <p>The capstone expects today's loop from every team.</p>
+          <ul><li>Spec, slices, tests</li><li>Review, guardrails</li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-green-rainbow-trim.png" alt="dataroots">
+      <span>22 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Day 3 (3.1, 3.2) switches from using agents to building them: the same loop of tools, context and feedback, now in code you write. Module 4.1 goes deep on MCP and skills (only touched briefly today), and 4.2 on testing, observability and security for agents, which picks up today's "sensors" and "enforcement" for systems in production. Day 5's capstone expects participants to work this way.</aside>
+</section>
+
+<section class="slide ds-host dark" id="qna">
+  <div class="ds-frame"><div class="ds-slide t-qna is-dark">
+    <div class="qna-left">
+      <div class="eyebrow">Over to you</div>
+      <h1 class="headline">Q<span class="amp">&amp;</span>A.</h1>
+      <p class="sub">The questions groups ask most, with the short answer. The full list is in the notes.</p>
+      <div class="rule-rainbow" style="background: var(--dr-green);"></div>
+    </div>
+    <div class="qna-right">
+      <div class="panel">
+        <div class="l">During the workshop</div>
+        <ol class="steps">
+          <li><span class="n">1</span><span class="t"><b>Just run /init?</b> A draft to cut, never the result.</span><span class="when">context</span></li>
+          <li><span class="n">2</span><span class="t"><b>Green first time?</b> Revert, show it red.</span><span class="when">test-first build</span></li>
+          <li><span class="n">3</span><span class="t"><b>Why exit 2?</b> Only 2 blocks the stop.</span><span class="when">guardrails</span></li>
+        </ol>
+      </div>
+      <div class="panel">
+        <div class="l">After the workshop</div>
+        <ol class="steps">
+          <li><span class="n">1</span><span class="t"><b>Why 4, not 3?</b> 10 minus the 6 that vests.</span><span class="when">alignment and planning</span></li>
+          <li><span class="n">2</span><span class="t"><b>Store forfeiture?</b> A replay can change the lot.</span><span class="when">alignment and planning</span></li>
+          <li><span class="n">3</span><span class="t"><b>A team worth it?</b> Rarely, for a routine slice.</span><span class="when">agent handoffs</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <img src="assets/logos/dataroots-white-rainbow-trim.png" alt="dataroots">
+      <span>23 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">FULL FAQ. During the workshop (no spoilers). Why AGENTS.md plus a CLAUDE.md that only says @AGENTS.md? AGENTS.md is read by Copilot, Cursor and others; Claude Code reads CLAUDE.md; the import keeps one source of truth. Can I just run /init? Use it as a draft, then cut; auto-generated context files made agents less successful and about 20% more expensive in the study cited on the slide. Should the agent always load the 200+ line spec? No: always-loaded context costs on every message; tell the agent when to read it and cite decisions by number. The spec already decides D19 to D28, what do I ask? Prompt the agent to skip what is decided and probe what is open or contradictory; walk one deposit through its anniversary on paper. I am not the product owner? Decide and write down why. How do I test 12 months? Look at test_expiring_points.py and conftest.py; never sleep, never real wall-clock time. Test passes the first time? No evidence it can fail; revert the code, show it red for the right reason, re-apply. Test fails and the agent wants to change the code? Read the test against the criterion; ask what else changes in the points over the same period. Agent goes in circles? Two failed corrections, then /clear; Esc stops it, /rewind goes back. Why a new session for review and fixes? The old one knows the excuses. Why exit 2? For a Claude Code Stop hook, exit 2 blocks and sends stderr back; other non-zero codes are reported but do not block. Hook loops forever? Read stop_hook_active and exit 0 when true. Copilot in guardrails? Git pre-commit hook plus CI; deny rules map to the tool's own permission settings. claude agents errors out? It needs a real terminal; run it in a second window; claude agents --json works without a TTY. Got three subagents instead of a team? Check the experimental flag in .claude/settings.local.json, start a new session, say "agent team" explicitly; a team shows a task list (Ctrl+T). For a clean demo, start the solution with a fresh SQLite file and sign in as Anke. After the debrief, teams can run the complete project from solution/ and compare its tests with their own.</aside>
+</section>
+
+<section class="slide ds-host dark" id="thanks">
+  <div class="ds-frame"><div class="ds-slide t-thanks is-dark is-hero">
+    <img class="hero-logo" src="assets/logos/dataroots-white-rainbow@2x.png" alt="dataroots">
+    <h1 class="headline is-display">Thank you.</h1>
+    <p class="sub">Keep the loop: context, intent, slices, tests, a fresh critic and guardrails.</p>
+    <div class="contact-row">
+      <div><span>Participant brief</span>exercise/</div>
+      <div><span>References</span>solution/</div>
+      <div><span>Next</span>Day 3 · building agents</div>
+    </div>
+    <div class="slide-foot">
+      <span>dataroots Agentic AI Academy · Module 2.2</span>
+      <span>24 / 24</span>
+    </div>
+  </div></div>
+  <aside class="notes">Close. If time allows, the completed solution demo fits here. Sign in as Anke and open History to show one +12 loyalty bonus.</aside>
+</section>
+</div></div>
+<div class="progress" id="progress"></div>
+<nav class="nav" id="nav" aria-label="Slide navigation">
+  <button id="prev" aria-label="Previous">&#8592;</button><span id="count"></span><button id="next" aria-label="Next">&#8594;</button>
+  <button id="notes" aria-label="Speaker notes (N)">Notes</button>
+  <button id="ov" aria-label="Overview (O)">Overview</button>
+  <button id="fs" aria-label="Full screen (F)">&#9974;</button>
+</nav>
+<div class="notes-panel" id="notes-panel" aria-live="polite"></div>
+<div class="blackout" id="blackout"></div>
+<div class="laser" id="laser"></div>
+<div class="help" id="help" role="dialog" aria-label="Keyboard shortcuts"><div>
+  <kbd>&#8594;</kbd>next, also space, enter, a click on the right<br><kbd>&#8592;</kbd>back, also a click on the left<br>
+  <kbd>O</kbd>overview of all slides<br><kbd>N</kbd>speaker notes and timer<br><kbd>F</kbd>full screen<br>
+  <kbd>B</kbd>black screen<br><kbd>L</kbd>laser pointer<br><kbd>P</kbd>print, when the file is opened directly<br><kbd>?</kbd>this help
+</div></div>
+
+<script>
+/* ============ SLIDE SCRIPTS ============ */
+(function(){
+  const fmt = (v, dec) => v.toLocaleString("en-GB", {minimumFractionDigits: dec, maximumFractionDigits: dec});
+  function countUp(slide){
+    // numbers count up when their stat is revealed; the accent suffix (k, %) stays as designed
+    const run = (stat, instant) => {
+      const num = stat.querySelector(".num[data-count]"); if (!num || num.dataset.done) return;
+      const to = parseFloat(num.dataset.count), dec = (num.dataset.count.split(".")[1] || "").length;
+      const node = [...num.childNodes].find(n => n.nodeType === 3 && /\d/.test(n.textContent)); if (!node) return;
+      const pre = node.textContent.match(/^\D*/)[0];
+      num.dataset.done = 1;
+      if (instant || deck.reduced) { node.textContent = pre + fmt(to, dec); return; }
+      deck.animate({ms: 900, ease: "out", update: t => { node.textContent = pre + fmt(to * t, dec); }});
+    };
+    const reset = () => slide.querySelectorAll(".num[data-count]").forEach(n => delete n.dataset.done);
+    slide.addEventListener("slidestep", e => {
+      if (e.detail.step === 0) reset();
+      slide.querySelectorAll(".stat.shown, .stat.enter").forEach(s => run(s, e.detail.dir < 0));
+    });
+    slide.addEventListener("slideprint", () => slide.querySelectorAll(".stat").forEach(s => { reset(); run(s, true); }));
+  }
+  // behaviours attach by what a slide contains, so any deck built from the components gets them
+  const ids = sel => [...document.querySelectorAll("section.slide")].filter(s => s.querySelector(sel)).map(s => s.id);
+  ids(".num[data-count]").forEach(id => deck.setup(id, countUp));
+
+  ids(".agenda-row[data-go]").forEach(id => deck.setup(id, (slide, deck) => {
+    slide.querySelectorAll(".agenda-row[data-go]").forEach(row => row.addEventListener("click", () => {
+      const i = deck.slides.findIndex(s => s.id === row.dataset.go); if (i >= 0) deck.go(i);
+    }));
+  }));
+
+  ids(".t-process .track").forEach(id => deck.setup(id, (slide, deck) => {
+    const track = slide.querySelector(".track"), steps = [...slide.querySelectorAll(".step")];
+    const flow = slide.querySelector(".flow"); flow.innerHTML = "<i></i><i></i><i></i>";
+    const show = n => {           // n = steps reached (0 to 5); the last reached one is current
+      steps.forEach((s, i) => { s.classList.toggle("is-done", i < n - 1); s.classList.toggle("is-active", i === n - 1); });
+      const dot = n ? steps[n - 1].querySelector(".dot") : null;
+      const fill = dot ? Math.max(0, steps[n - 1].offsetLeft + dot.offsetWidth / 2 - 32) : 0;
+      track.style.setProperty("--fill", fill + "px");
+      flow.style.setProperty("--fill", fill + "px");
+    };
+    slide.addEventListener("slidestep", e => show(e.detail.step));
+    slide.addEventListener("slidestep", e => {});
+    slide.addEventListener("slideprint", () => show(steps.length));
+  }));
+
+  ids(".timer[data-seconds]").forEach(id => deck.setup(id, (slide, deck) => {
+    const timer = slide.querySelector(".timer"), total = parseInt(timer.dataset.seconds, 10); let left = total, running = false;
+    const draw = () => { const s = Math.max(0, Math.ceil(left)); timer.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+    deck.loop(slide, dt => { if (running && left > 0) { left -= dt; draw(); } });
+    slide.addEventListener("slidestep", e => { running = e.detail.step >= 1; if (e.detail.step === 0) { left = total; draw(); } });
+    slide.addEventListener("slideprint", () => { left = total; draw(); });
+  }));
+})();
+</script>
+</body>
+</html>
