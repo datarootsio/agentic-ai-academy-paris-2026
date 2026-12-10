@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+dist/
+backend/logs/
+data/candy_embeddings/
+candy.parquet
