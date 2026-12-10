@@ -1,0 +1,35 @@
+{
+  // Exercise 2 — seeded, NON-SECRET config (json5).
+  // Primary brain = your Claude subscription via the claude-cli runtime. That runtime is
+  // chosen by a TWO-login sequence INSIDE the container, not by a config key (there is no
+  // valid config key for it on 2026.4.9): `claude auth login` logs the Claude CLI in, then
+  // `openclaw models auth login --method cli` creates the anthropic:claude-cli profile:
+  //   claude auth login
+  //   openclaw models auth login --provider anthropic --method cli --set-default
+  agents: {
+    defaults: {
+      model: { primary: "anthropic/claude-sonnet-4-6" },
+      models: {
+        // Valid per-model keys here include `alias`. `agentRuntime` is NOT accepted in
+        // 2026.4.9 — runtime selection happens at login (`--method cli`).
+        "anthropic/claude-sonnet-4-6": { alias: "Sonnet" },
+      },
+      // OpenClaw 2026.4.9 spawns `claude -p` with CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST=1.
+      // Recent Claude Code versions then ignore the stored `claude auth login` session and
+      // fail with "Not logged in · Please run /login". OpenClaw can override but not
+      // unset the var, so force it off. `command` is required by the schema.
+      cliBackends: {
+        "claude-cli": {
+          command: "claude",
+          env: { CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST: "0" },
+        },
+      },
+      // No embedding provider in this sandbox → silence semantic-memory warnings.
+      memorySearch: { enabled: false },
+      // Deliberately permissive default posture (broad tools, full access in the
+      // container). We DON'T lock it down — that's the point of the debrief.
+    },
+  },
+  // A gateway mode must be declared or `openclaw gateway` is blocked.
+  gateway: { mode: "local" },
+}
