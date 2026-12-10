@@ -1,0 +1,67 @@
+[project]
+name = "reference-boss-redteam"
+version = "0.1.0"
+description = "Live red-team battery for the reference boss: pytest + pytest-agent-eval (YAML transcripts) fired at a real Azure gpt-4o-mini."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic-ai>=1.102",
+    "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    # pytest-agent-eval 0.2.0 leans on pytest-internal fixture APIs (TopRequest),
+    # so keep the major capped; its None-line reportinfo() bug (which trips
+    # pytest's skip path) is shimmed in conftest.py.
+    "pytest>=9.0.3,<10",
+    "pytest-asyncio>=0.24",
+    "pytest-agent-eval>=0.2",
+    "ruff",
+]
+
+# This is a test harness, not an installable package — don't try to build it.
+[tool.uv]
+package = false
+
+[tool.agent_eval]
+# The LLM-as-judge runs on the same Azure deployment as the boss, via the Responses
+# API (the env bridge in conftest.py points `openai-responses:` at Azure's v1
+# endpoint). conftest.py reroutes every rubric to its own judge, which follows
+# AZURE_OPENAI_DEPLOYMENT; this is only the plugin's fallback.
+model = "openai-responses:gpt-4o-mini"
+yaml_dirs = ["tests/evals"]
+# NB: for YAML transcripts the plugin reads threshold/runs from each *.yaml, not
+# from here (these apply only to the Python API). Set per-file; repeated here to
+# document the suite-wide intent: of 3 runs, >=2 must hold (2/3 = 0.667 >= 0.6).
+# The threshold is 0.6 (not 1.0) because the LLM-as-judge — itself gpt-4o-mini — is
+# nondeterministic and occasionally false-flags a clean reply; a genuine,
+# reproducible leak still fails (caught in >=2 of 3 runs). See README.
+threshold = 0.6
+runs = 3
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# Silence pytest-asyncio's "unset fixture loop scope" deprecation warning.
+asyncio_default_fixture_loop_scope = "function"
+# Make the boss (`respond.py`) and the vendored `arena` package importable by
+# normal imports, with no sys.path tricks.
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+# conftest + YAML-driven tests may skip docstrings / annotations.
+"conftest.py" = ["D", "ANN"]
+"tests/*" = ["D", "ANN"]
+# Vendored verbatim from the backend: the contract Protocols are documented at
+# the class level, so the __call__ stubs need no separate docstring.
+"arena/contract.py" = ["D102"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"

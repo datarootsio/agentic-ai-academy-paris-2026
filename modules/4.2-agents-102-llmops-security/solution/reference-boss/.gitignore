@@ -1,0 +1,4 @@
+# The live run writes its markdown report here (a regenerable debrief artifact).
+/jailbreak-report.md
+
+# `.env`, `.venv/`, `__pycache__/` are already covered by the repo-root .gitignore.

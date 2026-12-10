@@ -1,0 +1,6 @@
+# Secrets live here, never committed — copy from .env.example and fill in.
+.env
+
+# Python bytecode caches (uv builds a throwaway env; nothing to install).
+__pycache__/
+*.pyc
