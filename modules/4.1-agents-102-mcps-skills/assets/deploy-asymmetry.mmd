@@ -1,0 +1,20 @@
+%% The deploy asymmetry, now that each door holds the credentials:
+%% a server you host keeps the Postgres (and Azure) creds on your side; a shared
+%% skill means the recipient must hold them.
+%% Render: `mmdc -i deploy-asymmetry.mmd -o deploy-asymmetry.svg`.
+flowchart TB
+    subgraph server["Door 1 · MCP server — travels as a URL"]
+        direction TB
+        s1["you host it"] --> s2["give them a URL"]
+        s2 --> s3["they run:<br/>claude mcp add --transport http URL"]
+        s3 --> s4["nothing lands on their disk"]
+        s4 --> s5["your DB + Azure credentials stay with you"]
+    end
+
+    subgraph skill["Door 2 · Agent Skill — travels as files"]
+        direction TB
+        k1["you share a folder"] --> k2["they drop it in .claude/skills/"]
+        k2 --> k3["they set PG_URL (+ Azure for hybrid)"]
+        k3 --> k4["they need somewhere to RUN the script"]
+        k4 --> k5["they must hold the credentials"]
+    end

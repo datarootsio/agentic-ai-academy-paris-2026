@@ -1,0 +1,17 @@
+%% Same search, two doors. Both doors run the retrieval themselves over a Postgres
+%% `chunks` corpus — each holds the credentials; the default hybrid/semantic modes
+%% also call Azure OpenAI to embed the query.
+%% Render: `mmdc -i architecture.mmd -o architecture.svg`.
+flowchart LR
+    subgraph brain["Your Claude client — the model is the brain"]
+        claude["Claude session"]
+    end
+
+    claude -->|"MCP protocol"| mcp["Door 1 · MCP server<br/>search_books tool"]
+    claude -->|"Bash code exec"| skill["Door 2 · Agent Skill<br/>SKILL.md + scripts/search.py"]
+
+    mcp -->|"SQL · holds creds"| pg[("Postgres<br/>chunks table<br/>keyword + pgvector")]
+    skill -->|"SQL · holds creds"| pg
+
+    mcp -.->|"embed query<br/>(hybrid / semantic)"| azure["Azure OpenAI<br/>embeddings"]
+    skill -.->|"embed query<br/>(hybrid / semantic)"| azure

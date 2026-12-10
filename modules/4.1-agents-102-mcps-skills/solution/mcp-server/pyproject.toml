@@ -1,0 +1,45 @@
+[project]
+name = "book-search-mcp"
+version = "0.1.0"
+description = "MCP server exposing beer-book retrieval over Postgres as a search_books tool."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastmcp>=3.3.1",
+    "psycopg[binary]>=3.2",
+    "psycopg-pool>=3.2",
+    "openai>=1.0",
+    "pydantic>=2",
+    "pydantic-ai>=1.101",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+book-search-mcp = "book_search_mcp.server:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/book_search_mcp"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
