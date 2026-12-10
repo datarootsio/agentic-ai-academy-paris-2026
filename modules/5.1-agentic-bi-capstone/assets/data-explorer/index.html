@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data explorer — health-open-data</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap');
+      :root {
+        color-scheme: light;
+        /* Dataroots brand tokens — mirror of themes/dataroots.css */
+        --green: #38b580; --green-deep: #24966a; --green-surface: #eafaf2; --green-disabled: #9fd9c0;
+        --indigo: #445ba7; --midnight: #0f172a; --navy: #1c2a47; --ink: #212121;
+        --surface: #fff; --surface-soft: #f7f8fa; --border: #dfe3eb;
+        --muted: #4a5160; --muted-strong: #6b7285; --danger: #b42318;
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        --font-mono: 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      body {
+        font: 15px/1.5 var(--font-sans);
+        margin: 0; background: var(--surface-soft); color: var(--ink);
+      }
+      header {
+        background: var(--navy); color: var(--surface); padding: 16px 24px;
+        display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      }
+      header .brand { height: 36px; width: auto; display: block; }
+      header .brand-link { flex: none; line-height: 0; }
+      header .brandblock { display: block; }
+      /* title block + logo link back to home (a fresh landing view) */
+      header .home { color: inherit; text-decoration: none; cursor: pointer; }
+      header .home:hover { opacity: .85; }
+      header h1 { margin: 0; font-size: 18px; }
+      header .sub { opacity: .75; font-size: 13px; margin-top: 2px; }
+      .layout { display: flex; align-items: flex-start; }
+
+      /* --- left pane: table browser --- */
+      aside {
+        width: 280px; flex: none; height: calc(100vh - 64px); overflow: auto;
+        border-right: 1px solid var(--border); background: var(--surface); padding: 14px 0;
+      }
+      .status { font-size: 13px; color: var(--muted); margin: 0 16px 12px; }
+      .status.bad { color: var(--danger); }
+      .dataset { margin: 0 0 6px; }
+      .dataset > h2 {
+        font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+        color: var(--muted-strong); margin: 10px 16px 4px;
+      }
+      .tbl {
+        padding: 4px 16px 4px 26px; font-size: 13px; cursor: pointer;
+        font-family: var(--font-mono); color: var(--ink);
+      }
+      .tbl:hover { background: var(--surface-soft); }
+      .tbl.active { background: var(--green-surface); color: var(--green-deep); font-weight: 600; }
+
+      /* --- right pane: detail + SQL --- */
+      main { flex: 1; min-width: 0; padding: 20px 24px; max-width: 1100px; }
+      .placeholder { color: var(--muted-strong); margin-top: 40px; text-align: center; }
+      .card {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+        margin-bottom: 16px;
+      }
+      .card h2 {
+        font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+        color: var(--muted-strong); margin: 0 0 10px; display: flex; align-items: center; gap: 10px;
+      }
+      .title { font-size: 18px; margin: 0 0 2px; }
+      .title code { font-family: var(--font-mono); }
+      .muted { color: var(--muted-strong); font-size: 13px; font-weight: 400; }
+
+      table { border-collapse: collapse; width: 100%; font-size: 13px; }
+      th, td {
+        border: 1px solid var(--border); padding: 6px 9px; text-align: left;
+        white-space: nowrap; max-width: 360px; overflow: hidden; text-overflow: ellipsis;
+      }
+      th { background: var(--green-surface); color: var(--green-deep); position: sticky; top: 0; }
+      td.type { color: var(--indigo); font-family: var(--font-mono); }
+      .tablewrap { max-height: 340px; overflow: auto; border-radius: 8px; }
+
+      textarea {
+        width: 100%; min-height: 90px; resize: vertical; padding: 11px 13px;
+        border: 1px solid var(--border); border-radius: 8px;
+        font: 13px/1.5 var(--font-mono);
+      }
+      .btn {
+        padding: 8px 16px; border: 0; border-radius: 8px; background: var(--green); color: var(--surface);
+        font-weight: 600; cursor: pointer; font-size: 13px;
+      }
+      .btn:disabled { background: var(--green-disabled); cursor: default; }
+      .btn.ghost { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border); }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+      .err { color: var(--danger); font-size: 13px; }
+      .hidden { display: none; }
+
+      /* --- catalog landing: dataset cards, mermaid ER, rendered guides --- */
+      .card h3.ds { font-size: 16px; margin: 0 0 2px; font-family: var(--font-mono); }
+      .ds-desc { margin: 8px 0 10px; }
+      .er { margin: 6px 0 12px; overflow: auto; }
+      .er svg {
+        max-width: 100%; height: auto;
+        border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+      }
+      .ds-table-name { margin: 12px 0 4px; font-family: var(--font-mono); font-weight: 600; }
+      details.guide-wrap { margin-top: 6px; }
+      details.guide-wrap > summary {
+        cursor: pointer; color: var(--green-deep); font-weight: 600; font-size: 13px;
+        padding: 6px 0; user-select: none;
+      }
+      .guide { font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+      .guide h1 { font-size: 17px; } .guide h2 { font-size: 15px; } .guide h3 { font-size: 14px; }
+      .guide pre {
+        background: var(--surface-soft); border: 1px solid var(--border);
+        border-radius: 8px; padding: 10px 12px; overflow: auto;
+      }
+      .guide code { font-family: var(--font-mono); font-size: 12.5px; }
+      .guide :not(pre) > code { background: var(--surface-soft); padding: 1px 4px; border-radius: 4px; }
+      .guide a { color: var(--indigo); }
+
+      /* --- joins card (table detail) --- */
+      .joins { font-size: 13px; }
+      .joins .group { margin-bottom: 10px; }
+      .joins .group > strong {
+        display: block; color: var(--muted-strong); font-size: 12px;
+        text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px;
+      }
+      .joins .fk { font-family: var(--font-mono); padding: 2px 0; }
+      .joins a { color: var(--indigo); cursor: pointer; text-decoration: none; }
+      .joins a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brandblock home" href="/">
+        <h1>Data explorer — <code>health-open-data</code></h1>
+        <div class="sub">Browse the Azure parquet datasets, peek at schema + samples, and run read-only SQL on DuckDB.</div>
+      </a>
+      <a class="brand-link home" href="/" aria-label="Data explorer home">
+        <img class="brand" src="/dataroots-white-rainbow.png" alt="dataroots" />
+      </a>
+    </header>
+    <div class="layout">
+      <aside>
+        <div class="status" id="status">Loading tables…</div>
+        <div id="tree"></div>
+      </aside>
+      <main>
+        <div id="placeholder" class="placeholder">Select a table on the left to inspect it.</div>
+        <div id="catalog"></div>
+
+        <div id="detail" class="hidden">
+          <div class="card">
+            <h3 class="title"><code id="detail-name"></code></h3>
+            <div class="muted" id="detail-rows"></div>
+          </div>
+
+          <div class="card">
+            <h2>Schema</h2>
+            <div class="tablewrap"><table id="schema"></table></div>
+          </div>
+
+          <div class="card">
+            <h2>Joins</h2>
+            <div id="joins" class="joins"></div>
+          </div>
+
+          <div class="card">
+            <h2>Sample <span class="muted" id="sample-info"></span></h2>
+            <div class="tablewrap"><table id="sample"></table></div>
+          </div>
+
+          <div class="card">
+            <h2>
+              Column stats
+              <button class="btn ghost" id="stats-btn" type="button">Compute</button>
+              <span class="muted" id="stats-info"></span>
+            </h2>
+            <div class="tablewrap"><table id="stats"></table></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>SQL <span class="muted">read-only · single statement</span></h2>
+          <textarea id="sql" placeholder='SELECT * FROM "synthea"."person" LIMIT 50'></textarea>
+          <div class="row">
+            <button class="btn" id="run-btn" type="button">Run</button>
+            <button class="btn ghost hidden" id="csv-btn" type="button">Download CSV</button>
+            <span class="err hidden" id="query-err"></span>
+            <span class="muted" id="result-info"></span>
+          </div>
+          <div class="tablewrap" style="margin-top:12px"><table id="result"></table></div>
+        </div>
+      </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

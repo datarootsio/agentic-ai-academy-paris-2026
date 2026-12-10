@@ -1,0 +1,329 @@
+- id: synthea_conditions_count
+  difficulty: easy
+  datasets:
+  - synthea
+  question: How many condition occurrence records are in synthea?
+  gold_sql: SELECT count(*) AS n FROM synthea.condition_occurrence
+  tags:
+  - count
+  gold_answer:
+  - '2644530'
+- id: synthea_distinct_persons
+  difficulty: easy
+  datasets:
+  - synthea
+  question: How many distinct persons are in the synthea cohort?
+  gold_sql: SELECT count(DISTINCT person_id) AS n FROM synthea.person
+  tags:
+  - count
+  - distinct
+  gold_answer:
+  - '117611'
+- id: synthea_conditions_2015
+  difficulty: medium
+  datasets:
+  - synthea
+  question: How many synthea condition occurrences started in 2015?
+  gold_sql: SELECT count(*) AS n FROM synthea.condition_occurrence WHERE CAST(condition_start_date AS
+    DATE) BETWEEN DATE '2015-01-01' AND DATE '2015-12-31'
+  tags:
+  - date-cast
+  - filter
+  gold_answer:
+  - '148050'
+- id: synthea_top_condition_concept
+  difficulty: medium
+  datasets:
+  - synthea
+  question: Which condition_concept_id has the most occurrences in synthea, and how many?
+  gold_sql: SELECT condition_concept_id, count(*) AS n FROM synthea.condition_occurrence GROUP BY 1 ORDER
+    BY n DESC LIMIT 1
+  tags:
+  - group-by
+  - top-n
+  gold_answer:
+  - '40481087'
+  - '368769'
+- id: synthea_drug_exposure_count
+  difficulty: medium
+  datasets:
+  - synthea
+  question: How many drug exposure records are in synthea?
+  gold_sql: SELECT count(*) AS n FROM synthea.drug_exposure
+  tags:
+  - count
+  gold_answer:
+  - '13927652'
+- id: coherent_patient_count
+  difficulty: easy
+  datasets:
+  - coherent
+  question: How many patients are in the coherent dataset?
+  gold_sql: SELECT count(*) AS n FROM coherent.patients
+  tags:
+  - count
+  gold_answer:
+  - '3539'
+- id: coherent_conditions_count
+  difficulty: easy
+  datasets:
+  - coherent
+  question: How many condition records are in coherent?
+  gold_sql: SELECT count(*) AS n FROM coherent.conditions
+  tags:
+  - count
+  gold_answer:
+  - '35874'
+- id: coherent_myocardial_infarction_patients
+  difficulty: medium
+  datasets:
+  - coherent
+  question: How many distinct patients in coherent have a recorded myocardial infarction?
+  gold_sql: SELECT count(DISTINCT patient) AS n FROM coherent.conditions WHERE description = 'Myocardial
+    Infarction'
+  tags:
+  - value-search
+  - distinct
+  gold_answer:
+  - '216'
+- id: coherent_top_condition
+  difficulty: medium
+  datasets:
+  - coherent
+  question: Which condition (by description) affects the most distinct patients in coherent, and how many?
+  gold_sql: SELECT description, count(DISTINCT patient) AS n FROM coherent.conditions GROUP BY 1 ORDER
+    BY n DESC LIMIT 1
+  tags:
+  - group-by
+  - top-n
+  gold_answer:
+  - Viral sinusitis (disorder)
+  - '2361'
+- id: coherent_married_patients
+  difficulty: medium
+  datasets:
+  - coherent
+  question: How many coherent patients have a marital status of married (M)?
+  gold_sql: SELECT count(*) AS n FROM coherent.patients WHERE marital = 'M'
+  tags:
+  - categorical
+  - filter
+  gold_answer:
+  - '2604'
+- id: coherent_patients_with_encounter
+  difficulty: medium
+  datasets:
+  - coherent
+  question: How many distinct patients have at least one encounter in coherent?
+  gold_sql: SELECT count(DISTINCT patient) AS n FROM coherent.encounters
+  tags:
+  - distinct
+  gold_answer:
+  - '3539'
+- id: synpuf_person_count
+  difficulty: easy
+  datasets:
+  - synpuf
+  question: How many persons (beneficiaries) are in synpuf?
+  gold_sql: SELECT count(*) AS n FROM synpuf.person
+  tags:
+  - count
+  gold_answer:
+  - '100000'
+- id: synpuf_conditions_count
+  difficulty: easy
+  datasets:
+  - synpuf
+  question: How many condition occurrence records are in synpuf?
+  gold_sql: SELECT count(*) AS n FROM synpuf.condition_occurrence
+  tags:
+  - count
+  gold_answer:
+  - '12695221'
+- id: synpuf_male_persons
+  difficulty: medium
+  datasets:
+  - synpuf
+  question: How many distinct male persons (gender_concept_id 8507) are in synpuf?
+  gold_sql: SELECT count(DISTINCT person_id) AS n FROM synpuf.person WHERE gender_concept_id = 8507
+  tags:
+  - filter
+  - distinct
+  gold_answer:
+  - '44360'
+- id: synpuf_drug_exposure_2009
+  difficulty: medium
+  datasets:
+  - synpuf
+  question: How many synpuf drug exposure records started in 2009?
+  gold_sql: SELECT count(*) AS n FROM synpuf.drug_exposure WHERE CAST(drug_exposure_start_date AS DATE)
+    BETWEEN DATE '2009-01-01' AND DATE '2009-12-31'
+  tags:
+  - date-cast
+  - filter
+  gold_answer:
+  - '2128710'
+- id: synpuf_visit_count
+  difficulty: medium
+  datasets:
+  - synpuf
+  question: How many visit occurrence records are in synpuf?
+  gold_sql: SELECT count(*) AS n FROM synpuf.visit_occurrence
+  tags:
+  - count
+  gold_answer:
+  - '4785453'
+- id: cord19_paper_count
+  difficulty: easy
+  datasets:
+  - cord19
+  question: How many papers are in the cord19 dataset?
+  gold_sql: SELECT count(*) AS n FROM cord19.metadata
+  tags:
+  - count
+  gold_answer:
+  - '161564'
+- id: cord19_papers_2020
+  difficulty: medium
+  datasets:
+  - cord19
+  question: How many cord19 papers were published in 2020?
+  gold_sql: SELECT count(*) AS n FROM cord19.metadata WHERE substr(publish_time, 1, 4) = '2020'
+  tags:
+  - date-cast
+  - filter
+  gold_answer:
+  - '74077'
+- id: cord19_top_journal
+  difficulty: medium
+  datasets:
+  - cord19
+  question: Which journal has published the most papers in cord19, and how many?
+  gold_sql: SELECT journal, count(*) AS n FROM cord19.metadata WHERE journal IS NOT NULL AND journal <>
+    '' GROUP BY 1 ORDER BY n DESC LIMIT 1
+  tags:
+  - group-by
+  - top-n
+  gold_answer:
+  - PLoS One
+  - '1757'
+- id: cord19_with_abstract
+  difficulty: medium
+  datasets:
+  - cord19
+  question: How many cord19 papers have a non-empty abstract?
+  gold_sql: SELECT count(*) AS n FROM cord19.metadata WHERE abstract IS NOT NULL AND abstract <> ''
+  tags:
+  - filter
+  gold_answer:
+  - '119002'
+- id: open_targets_disease_count
+  difficulty: easy
+  datasets:
+  - open_targets
+  question: How many diseases are in open_targets?
+  gold_sql: SELECT count(*) AS n FROM open_targets.disease
+  tags:
+  - count
+  gold_answer:
+  - '47030'
+- id: open_targets_target_count
+  difficulty: easy
+  datasets:
+  - open_targets
+  question: How many targets are in open_targets?
+  gold_sql: SELECT count(*) AS n FROM open_targets.target
+  tags:
+  - count
+  gold_answer:
+  - '78691'
+- id: open_targets_brca1_associations
+  difficulty: medium
+  datasets:
+  - open_targets
+  question: How many disease associations does the gene BRCA1 have in open_targets?
+  gold_sql: SELECT count(*) AS n FROM open_targets.association_overall_indirect a JOIN open_targets.target
+    t ON t.id = a.target_id WHERE t.approved_symbol = 'BRCA1'
+  tags:
+  - join
+  - filter
+  gold_answer:
+  - '2529'
+- id: open_targets_brca1_strong_associations
+  difficulty: medium
+  datasets:
+  - open_targets
+  question: How many diseases are associated with the gene BRCA1 with an association score above 0.8 in
+    open_targets?
+  gold_sql: SELECT count(*) AS n FROM open_targets.association_overall_indirect a JOIN open_targets.target
+    t ON t.id = a.target_id WHERE t.approved_symbol = 'BRCA1' AND a.association_score > 0.8
+  tags:
+  - join
+  - filter
+  gold_answer:
+  - '71'
+- id: cross_conditions_coherent_vs_synthea
+  difficulty: hard
+  datasets:
+  - coherent
+  - synthea
+  question: Compare the number of distinct patients with a recorded condition in coherent against the
+    number of distinct persons with a condition occurrence in synthea.
+  gold_sql: SELECT (SELECT count(DISTINCT patient) FROM coherent.conditions) AS coherent_patients, (SELECT
+    count(DISTINCT person_id) FROM synthea.condition_occurrence) AS synthea_persons
+  tags:
+  - cross-dataset
+  - comparison
+  gold_answer:
+  - '3535'
+  - '115681'
+- id: cross_conditions_synpuf_vs_synthea
+  difficulty: hard
+  datasets:
+  - synpuf
+  - synthea
+  question: Compare the number of condition occurrence records in synpuf against synthea.
+  gold_sql: SELECT (SELECT count(*) FROM synpuf.condition_occurrence) AS synpuf_conditions, (SELECT count(*)
+    FROM synthea.condition_occurrence) AS synthea_conditions
+  tags:
+  - cross-dataset
+  - comparison
+  gold_answer:
+  - '12695221'
+  - '2644530'
+- id: cross_cord19_papers_vs_open_targets_diseases
+  difficulty: hard
+  datasets:
+  - cord19
+  - open_targets
+  question: Compare the number of papers in cord19 against the number of diseases in open_targets.
+  gold_sql: SELECT (SELECT count(*) FROM cord19.metadata) AS cord19_papers, (SELECT count(*) FROM open_targets.disease)
+    AS open_targets_diseases
+  tags:
+  - cross-dataset
+  - comparison
+  gold_answer:
+  - '161564'
+  - '47030'
+- id: synthea_condition_name_caveat
+  difficulty: hard
+  datasets:
+  - synthea
+  question: What is the human-readable name of the most common condition in synthea?
+  gold_sql: ''
+  tags:
+  - caveat
+  - no-vocabulary
+  gold_answer: []
+- id: hypertension_clarification
+  difficulty: hard
+  datasets:
+  - coherent
+  - synthea
+  - synpuf
+  question: How many patients have hypertension?
+  gold_sql: ''
+  tags:
+  - clarification
+  - ambiguous
+  gold_answer: []
